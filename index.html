@@ -1,31 +1,99 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#07130e">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Pronostic Pro Sénégal</title>
 <style>
-:root{--bg:#07130e;--panel:#102219;--panel2:#142b20;--green:#23c56a;--gold:#f3c84b;--text:#eff8f1;--muted:#9bb3a3;--line:#213b2b}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:84px}
-header{padding:18px 16px 14px;background:linear-gradient(140deg,#0b2015,#07130e);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-.brand{display:flex;align-items:center;gap:11px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#23c56a,#0b6e3a);display:grid;place-items:center;font-size:24px;box-shadow:0 6px 20px #23c56a30}.brand h1{font-size:18px;margin:0;font-weight:800;letter-spacing:.3px}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
-.wrap{max-width:760px;margin:auto;padding:16px}.welcome{padding:18px;border-radius:18px;background:linear-gradient(135deg,#143b25,#102219);border:1px solid #28563a;margin-bottom:16px}.welcome h2{margin:0 0 7px;font-size:20px}.welcome p{margin:0;color:#c3d9c9;font-size:13px;line-height:1.5}.badge{display:inline-block;color:#062111;background:var(--green);font-weight:800;font-size:10px;padding:4px 8px;border-radius:99px;margin-bottom:9px}
-.section-head{display:flex;align-items:center;justify-content:space-between;margin:18px 0 10px}.section-head h3{margin:0;font-size:16px}.section-head span{font-size:12px;color:var(--muted)}.cards{display:grid;gap:10px}.match{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:13px}.league{font-size:11px;color:var(--muted);margin-bottom:10px}.teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:7px;font-weight:700}.team{text-align:center;font-size:13px}.flag{font-size:22px;display:block;margin-bottom:4px}.vs{color:var(--muted);font-size:11px}.kick{color:var(--green);font-size:11px;text-align:center;margin-top:10px}.prediction{display:flex;justify-content:space-between;align-items:center;margin-top:11px;padding-top:10px;border-top:1px solid var(--line);font-size:12px}.pick{background:#173b26;color:#9ef1bb;padding:6px 9px;border-radius:9px;font-weight:800}.page{display:none}.page.active{display:block}.listrow{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:13px;background:var(--panel);border:1px solid var(--line);border-radius:13px;margin:9px 0}.listrow strong{font-size:13px}.listrow small{display:block;color:var(--muted);margin-top:3px}.result-score{font-weight:900;font-size:17px;color:var(--gold)}.premium{border:1px solid #7b6423;background:linear-gradient(140deg,#29220e,#172319);border-radius:18px;padding:17px}.premium h3{margin:0 0 7px;color:var(--gold)}.premium li{font-size:13px;margin:8px 0;color:#e4e7d6}.cta{background:var(--gold);color:#171305;border:0;border-radius:12px;padding:12px 15px;font-weight:900;width:100%;margin-top:10px}
-nav{position:fixed;bottom:0;left:0;right:0;z-index:10;background:#09170f;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom))}nav button{border:0;background:none;color:var(--muted);font-size:10px;display:flex;flex-direction:column;gap:3px;align-items:center;padding:5px 7px;flex:1}nav button .ico{font-size:19px}nav button.active{color:var(--green);font-weight:800}.notice{font-size:11px;color:var(--muted);line-height:1.5;padding:12px 4px}.empty{color:var(--muted);font-size:13px;padding:18px;text-align:center;border:1px dashed var(--line);border-radius:13px}
-</style></head><body>
-<header><div class="brand"><div class="logo">⚽</div><div><h1>PRONOSTIC PRO</h1><small>SÉNÉGAL · Football & analyses</small></div></div></header>
-<main class="wrap">
-<section class="page active" id="home"><div class="welcome"><span class="badge">⚡ VERSION BÊTA</span><h2>Bienvenue sur Pronostic Pro</h2><p>Matchs, analyses et idées de pronostics football. Les choix affichés sont des exemples de démonstration, pas des conseils garantis.</p></div>
-<div class="section-head"><h3>🔥 Matchs en vedette</h3><span>Exemples</span></div><div class="cards" id="featured"></div>
-<div class="section-head"><h3>📌 Nos rubriques</h3></div><div class="listrow"><strong>🎯 Pronostics gratuits</strong><small>À découvrir</small></div><div class="listrow"><strong>🏆 Suivi des résultats</strong><small>Résultats de démonstration</small></div></section>
-<section class="page" id="matches"><div class="section-head"><h3>⚽ Matchs du jour</h3><span>Démo</span></div><div class="cards" id="allmatches"></div><p class="notice">Les matchs affichés sont fictifs pour le prototype. Une connexion à une API sportive sera ajoutée dans une prochaine version.</p></section>
-<section class="page" id="tips"><div class="section-head"><h3>🎯 Pronostics gratuits</h3></div><div id="tipslist"></div><p class="notice">Les pronostics sont des estimations et ne garantissent aucun résultat. Évitez de miser de l'argent que vous ne pouvez pas vous permettre de perdre.</p></section>
-<section class="page" id="results"><div class="section-head"><h3>🏆 Résultats</h3><span>Exemples</span></div><div id="resultlist"></div><p class="notice">Scores de démonstration, non liés à des matchs réels.</p></section>
-<section class="page" id="premium"><div class="premium"><h3>⭐ Pronostic Pro Premium</h3><p>Un espace premium à venir pour les analyses détaillées et les statistiques avancées.</p><ul><li>Analyses approfondies des équipes</li><li>Statistiques et tendances</li><li>Favoris et alertes (à développer)</li></ul><button class="cta" onclick="alert('La fonction Premium sera activée dans une prochaine version.')">Découvrir Premium — bientôt</button></div><div class="section-head"><h3>À venir</h3></div><div class="listrow"><strong>📊 Statistiques avancées</strong><small>Prochaine version</small></div><div class="listrow"><strong>🔔 Notifications</strong><small>Prochaine version</small></div></section>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f4f4;color:#222}
+header{background:#c90020;color:white;padding:18px;text-align:center}
+header h1{margin:0;font-size:24px}
+header p{margin:6px 0 0}
+nav{display:flex;overflow-x:auto;background:#b00019}
+nav button{flex:1;min-width:85px;padding:14px 8px;border:0;background:transparent;color:white;font-weight:bold}
+nav button.active{background:#ffcc00;color:#222}
+main{padding:15px}
+.section{display:none}
+.section.active{display:block}
+.card{background:white;padding:15px;margin-bottom:12px;border-radius:12px;box-shadow:0 2px 6px #ddd}
+h2{color:#c90020}
+.match{border-left:5px solid #ffcc00}
+.badge{background:#ffcc00;padding:5px 8px;border-radius:6px;font-weight:bold}
+footer{text-align:center;padding:20px;color:#777}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🇸🇳 PRONOSTIC PRO SÉNÉGAL</h1>
+<p>Les pronostics et matchs du football</p>
+</header>
+
+<nav>
+<button class="active" onclick="ouvrir('accueil',this)">Accueil</button>
+<button onclick="ouvrir('matchs',this)">Matchs</button>
+<button onclick="ouvrir('pronostics',this)">Pronostics</button>
+<button onclick="ouvrir('competitions',this)">Compétitions</button>
+<button onclick="ouvrir('resultats',this)">Résultats</button>
+</nav>
+
+<main>
+
+<section id="accueil" class="section active">
+<div class="card">
+<h2>Bienvenue sur Pronostic Pro Sénégal</h2>
+<p>Retrouvez les matchs de football, les analyses et les pronostics.</p>
+</div>
+<div class="card">
+<h2>⚽ Football du jour</h2>
+<p>Les matchs et pronostics seront affichés ici.</p>
+</div>
+</section>
+
+<section id="matchs" class="section">
+<div class="card">
+<h2>⚽ Matchs du jour</h2>
+<p>Les matchs du jour seront chargés ici.</p>
+</div>
+</section>
+
+<section id="pronostics" class="section">
+<div class="card">
+<h2>📊 Pronostics gratuits</h2>
+<p>Retrouvez nos analyses et nos choix du jour.</p>
+</div>
+</section>
+
+<section id="competitions" class="section">
+<div class="card">
+<h2>🏆 Compétitions</h2>
+<p>Ligue des Champions, Premier League, Liga, Ligue 1 et autres championnats.</p>
+</div>
+</section>
+
+<section id="resultats" class="section">
+<div class="card">
+<h2>📅 Résultats</h2>
+<p>Les résultats des matchs seront affichés ici.</p>
+</div>
+</section>
+
 </main>
-<nav aria-label="Navigation"><button class="active" data-page="home"><span class="ico">🏠</span>Accueil</button><button data-page="matches"><span class="ico">⚽</span>Matchs</button><button data-page="tips"><span class="ico">🎯</span>Pronostics</button><button data-page="results"><span class="ico">🏆</span>Résultats</button><button data-page="premium"><span class="ico">⭐</span>Premium</button></nav>
+
+<footer>
+<p>Pronostic Pro Sénégal 🇸🇳</p>
+<p>Les pronostics sont indicatifs. Jouez de façon responsable.</p>
+</footer>
+
 <script>
-const demo=[{league:'Premier League · Démonstration',a:'Manchester City',fa:'🏴',b:'Liverpool',fb:'🏴',time:'17:00',pick:'Plus de 1,5 buts'},{league:'La Liga · Démonstration',a:'Real Madrid',fa:'🇪🇸',b:'Barcelona',fb:'🇪🇸',time:'19:00',pick:'Les deux équipes marquent'},{league:'Ligue 1 · Démonstration',a:'PSG',fa:'🇫🇷',b:'Marseille',fb:'🇫🇷',time:'21:00',pick:'Plus de 2,5 buts'},{league:'Sénégal · Démonstration',a:'Jaraaf',fa:'🇸🇳',b:'Teungueth FC',fb:'🇸🇳',time:'16:30',pick:'Match équilibré'}];
-function card(m){return `<article class="match"><div class="league">${m.league}</div><div class="teams"><div class="team"><span class="flag">${m.fa}</span>${m.a}</div><div class="vs">VS</div><div class="team"><span class="flag">${m.fb}</span>${m.b}</div></div><div class="kick">🕒 ${m.time}</div><div class="prediction"><span>Suggestion</span><span class="pick">${m.pick}</span></div></article>`}
-document.getElementById('featured').innerHTML=demo.slice(0,2).map(card).join('');document.getElementById('allmatches').innerHTML=demo.map(card).join('');document.getElementById('tipslist').innerHTML=demo.map(m=>`<div class="listrow"><div><strong>${m.fa} ${m.a} – ${m.b} ${m.fb}</strong><small>${m.league}</small></div><span class="pick">${m.pick}</span></div>`).join('');const fakeResults=[{a:'Milan',b:'Inter',s:'2 – 1',state:'Terminé · Exemple'},{a:'Chelsea',b:'Arsenal',s:'1 – 1',state:'Terminé · Exemple'},{a:'Dakar SC',b:'Génération Foot',s:'0 – 2',state:'Terminé · Exemple'}];document.getElementById('resultlist').innerHTML=fakeResults.map(r=>`<div class="listrow"><div><strong>${r.a} – ${r.b}</strong><small>${r.state}</small></div><span class="result-score">${r.s}</span></div>`).join('');
-document.querySelectorAll('nav button').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(btn.dataset.page).classList.add('active');window.scrollTo(0,0)}));
-</script></body></html>
+function ouvrir(id,btn){
+document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+btn.classList.add('active');
+}
+</script>
+
+</body>
+</html>
