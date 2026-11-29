@@ -25,18 +25,37 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Installer Gradle 8.9
+      - name: Installer Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
+      - name: Configurer Android SDK
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+
+      - name: Vérifier sdkmanager
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -f "$SDKMANAGER" ]; then
+            echo "sdkmanager introuvable. Recherche dans le SDK..."
+            find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f
+            exit 1
+          fi
+          "$SDKMANAGER" --version
+
       - name: Accepter les licences Android
         run: |
-          yes | sdkmanager --sdk_root="${ANDROID_HOME}" --licenses || true
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" --licenses
 
       - name: Installer les composants Android
         run: |
-          sdkmanager --sdk_root="${ANDROID_HOME}" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
 
       - name: Préparer le projet Android
         run: |
