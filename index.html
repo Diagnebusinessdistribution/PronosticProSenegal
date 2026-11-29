@@ -9,125 +9,44 @@
 
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:#f4f4f4;
-  color:#222;
-}
-header{
-  background:#c90020;
-  color:white;
-  padding:20px 12px;
-  text-align:center;
-}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f3f3;color:#222}
+header{background:#c90020;color:white;padding:20px 12px;text-align:center}
 header h1{margin:0;font-size:23px}
 header p{margin:7px 0 0;font-size:14px}
-nav{
-  display:flex;
-  overflow-x:auto;
-  background:#a90019;
-  position:sticky;
-  top:0;
-  z-index:10;
-}
-nav button{
-  flex:1;
-  min-width:85px;
-  padding:14px 8px;
-  border:0;
-  background:transparent;
-  color:white;
-  font-weight:bold;
-}
-nav button.active{
-  background:#ffcc00;
-  color:#222;
-}
-main{padding:14px;max-width:800px;margin:auto}
+nav{display:flex;overflow-x:auto;background:#a90019;position:sticky;top:0;z-index:10}
+nav button{flex:1;min-width:85px;padding:14px 8px;border:0;background:transparent;color:white;font-weight:bold}
+nav button.active{background:#ffcc00;color:#222}
+main{padding:14px;max-width:850px;margin:auto}
 .section{display:none}
 .section.active{display:block}
-.card{
-  background:white;
-  padding:15px;
-  margin-bottom:13px;
-  border-radius:12px;
-  box-shadow:0 2px 6px #ddd;
-}
+.card{background:white;padding:15px;margin-bottom:13px;border-radius:12px;box-shadow:0 2px 6px #ddd}
 h2{color:#c90020;margin-top:0}
-.match{
-  background:white;
-  border-left:5px solid #ffcc00;
-  border-radius:10px;
-  padding:13px;
-  margin:12px 0;
-  box-shadow:0 2px 5px #ddd;
-}
-.ligue{
-  font-size:12px;
-  color:#666;
-  margin-bottom:12px;
-  font-weight:bold;
-}
-.equipes{
-  display:grid;
-  grid-template-columns:1fr auto 1fr;
-  align-items:center;
-  gap:8px;
-  text-align:center;
-}
-.equipe{
-  font-size:13px;
-  font-weight:bold;
-  overflow-wrap:anywhere;
-}
-.equipe img{
-  width:38px;
-  height:38px;
-  object-fit:contain;
-  display:block;
-  margin:0 auto 7px;
-}
-.score{
-  font-size:20px;
-  font-weight:bold;
-  color:#c90020;
-  white-space:nowrap;
-}
-.heure{
-  text-align:center;
-  margin-top:12px;
-  font-size:13px;
-  color:#555;
-}
-.statut{
-  display:inline-block;
-  background:#ffcc00;
-  padding:4px 8px;
-  border-radius:5px;
-  font-size:11px;
-  font-weight:bold;
-  margin-top:6px;
-}
-.message{
-  padding:14px;
-  text-align:center;
-  color:#555;
-}
-footer{
-  text-align:center;
-  padding:20px;
-  color:#777;
-  font-size:13px;
-}
-.bouton{
-  background:#c90020;
-  color:white;
-  border:0;
-  padding:10px 15px;
-  border-radius:7px;
-  font-weight:bold;
-}
+.match{background:white;border-left:5px solid #ffcc00;border-radius:10px;padding:13px;margin:12px 0;box-shadow:0 2px 5px #ddd}
+.ligue{font-size:12px;color:#666;margin-bottom:12px;font-weight:bold}
+.equipes{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-align:center}
+.equipe{font-size:13px;font-weight:bold;overflow-wrap:anywhere}
+.equipe img{width:38px;height:38px;object-fit:contain;display:block;margin:0 auto 7px}
+.score{font-size:20px;font-weight:bold;color:#c90020;white-space:nowrap}
+.heure{text-align:center;margin-top:12px;font-size:13px;color:#555}
+.statut{display:inline-block;background:#ffcc00;padding:4px 8px;border-radius:5px;font-size:11px;font-weight:bold;margin-top:6px}
+.message{padding:14px;text-align:center;color:#555}
+footer{text-align:center;padding:20px;color:#777;font-size:13px}
+.bouton{background:#c90020;color:white;border:0;padding:11px 15px;border-radius:7px;font-weight:bold;cursor:pointer}
+.bouton:disabled{opacity:.6}
+.prediction{background:#fff8df;border:1px solid #ffcc00;border-radius:10px;padding:13px;margin-top:12px;font-size:13px}
+.prediction h3{color:#c90020;margin:0 0 12px}
+.probas{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;text-align:center;margin:12px 0}
+.proba{background:white;border-radius:8px;padding:10px 4px}
+.proba strong{display:block;font-size:19px;color:#c90020}
+.proba small{font-size:11px}
+.statistiques{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.statistiques div{background:white;padding:10px;border-radius:7px}
+.score-exact{text-align:center;background:white;padding:12px;border-radius:8px;margin:10px 0}
+.score-exact strong{font-size:26px;color:#c90020;display:block}
+.liste-scores{margin-top:10px;line-height:1.9}
+.bouton-prono{background:#a90019;color:white;border:0;padding:9px 12px;border-radius:7px;font-weight:bold;margin-top:12px;width:100%;cursor:pointer}
+.info{font-size:12px;color:#777;line-height:1.5}
+@media(max-width:380px){.probas{gap:4px}.proba strong{font-size:16px}}
 </style>
 </head>
 
@@ -151,47 +70,65 @@ footer{
 <section id="accueil" class="section active">
 <div class="card">
 <h2>Bienvenue sur Pronostic Pro Sénégal 🇸🇳</h2>
-<p>Retrouvez les matchs de football, les scores et les informations des compétitions.</p>
+<p>Retrouvez les matchs, les résultats et les analyses du football.</p>
 <button class="bouton" onclick="afficherMatchs()">Voir les matchs du jour</button>
 </div>
-
 <div class="card">
 <h2>⚽ Football du jour</h2>
-<p>Les matchs sont actualisés automatiquement depuis notre serveur.</p>
-<div id="resume-matchs">Chargement...</div>
+<div id="resume-matchs" class="message">Chargement...</div>
+</div>
+<div class="card">
+<h2>📊 Nos pronostics</h2>
+<p>Consultez les probabilités et les scores estimés des rencontres.</p>
+<button class="bouton" onclick="afficherPronostics()">Voir les pronostics</button>
 </div>
 </section>
 
 <section id="matchs" class="section">
 <div class="card">
 <h2>⚽ Matchs du jour</h2>
-<p>Heures affichées selon le fuseau horaire de Dakar.</p>
-<div id="liste-matchs">
-<p class="message">Chargement des matchs...</p>
-</div>
-<button class="bouton" onclick="chargerMatchs()">Actualiser</button>
+<p>Horaires selon le fuseau horaire de Dakar.</p>
+<div id="liste-matchs" class="message">Chargement des matchs...</div>
+<button class="bouton" onclick="chargerMatchs()">Actualiser les matchs</button>
 </div>
 </section>
 
 <section id="pronostics" class="section">
 <div class="card">
 <h2>📊 Pronostics gratuits</h2>
-<p>Retrouvez ici les analyses et les pronostics du jour.</p>
-<p>Les pronostics seront ajoutés dans une prochaine étape.</p>
+<p>Sélectionne un match pour obtenir son analyse.</p>
+<div id="liste-pronostics" class="message">Chargement des matchs...</div>
+</div>
+<div class="card">
+<h2>🎯 Analyse du match</h2>
+<div id="detail-pronostic" class="message">Choisis un match pour afficher son pronostic.</div>
 </div>
 </section>
 
 <section id="competitions" class="section">
 <div class="card">
 <h2>🏆 Compétitions</h2>
-<p>Découvrez les matchs des championnats et compétitions de football.</p>
+<p>Championnats disponibles sur notre serveur :</p>
+<ul>
+<li>Premier League</li>
+<li>La Liga</li>
+<li>Serie A</li>
+<li>Bundesliga</li>
+<li>Ligue 1</li>
+<li>Ligue des Champions</li>
+<li>Ligue Europa</li>
+<li>Eredivisie</li>
+<li>Autres compétitions disponibles sur ESPN</li>
+</ul>
+<p class="info">La liste dépend des matchs fournis par la source de données.</p>
 </div>
 </section>
 
 <section id="resultats" class="section">
 <div class="card">
-<h2>📅 Résultats</h2>
-<p>Consultez les scores des matchs du jour dans la rubrique Matchs.</p>
+<h2>📅 Résultats du jour</h2>
+<div id="liste-resultats" class="message">Chargement...</div>
+<button class="bouton" onclick="chargerMatchs()">Actualiser</button>
 </div>
 </section>
 
@@ -199,128 +136,254 @@ footer{
 
 <footer>
 <p>Pronostic Pro Sénégal 🇸🇳</p>
-<p>Les pronostics sont indicatifs. Jouez de façon responsable.</p>
+<p>Pronostics indicatifs, non garantis. Jouez de façon responsable.</p>
 </footer>
 
 <script>
-const API_URL = "https://pronostic-pro-senegal-api.onrender.com";
+const API_URL="https://pronostic-pro-senegal-api.onrender.com";
+
+let matchsDuJour=[];
+let cachePronostics={};
 
 function ouvrir(id,btn){
-  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
-  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  btn.classList.add('active');
-
-  if(id === 'matchs') chargerMatchs();
+ document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ if(btn)btn.classList.add("active");
+ if(id==="matchs"||id==="pronostics"||id==="resultats"){
+  if(!matchsDuJour.length)chargerMatchs();
+ }
 }
 
 function afficherMatchs(){
-  const bouton = document.querySelectorAll('nav button')[1];
-  ouvrir('matchs',bouton);
+ ouvrir("matchs",document.querySelectorAll("nav button")[1]);
 }
 
-function echapper(texte){
-  return String(texte ?? '').replace(/[&<>"']/g, function(c){
-    return {
-      '&':'&amp;',
-      '<':'&lt;',
-      '>':'&gt;',
-      '"':'&quot;',
-      "'":'&#39;'
-    }[c];
-  });
+function afficherPronostics(){
+ ouvrir("pronostics",document.querySelectorAll("nav button")[2]);
+}
+
+function echapper(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
 }
 
 function heureDakar(date){
-  return new Date(date).toLocaleTimeString('fr-FR',{
-    timeZone:'Africa/Dakar',
-    hour:'2-digit',
-    minute:'2-digit'
+ try{
+  return new Date(date).toLocaleTimeString("fr-FR",{
+   timeZone:"Africa/Dakar",hour:"2-digit",minute:"2-digit"
   });
+ }catch(e){return "--:--";}
+}
+
+function lire(obj,cles,defaut=""){
+ for(const cle of cles){
+  if(obj&&obj[cle]!==undefined&&obj[cle]!==null)return obj[cle];
+ }
+ return defaut;
+}
+
+function donneesMatch(m){
+ const fixture=m.fixture||m.match||{};
+ const teams=m.teams||m.equipes||{};
+ const league=m.league||m.ligue||m.championnat||{};
+ const home=teams.home||teams.domicile||{};
+ const away=teams.away||teams.exterieur||{};
+ const goals=m.goals||m.buts||{};
+ const status=fixture.status||fixture.statut||{};
+ return {
+  id:String(fixture.id||m.fixtureId||m.id||""),
+  date:fixture.date||m.date||"",
+  home:lire(home,["name","nom"],"Équipe domicile"),
+  away:lire(away,["name","nom"],"Équipe extérieure"),
+  homeLogo:lire(home,["logo"],""),
+  awayLogo:lire(away,["logo"],""),
+  homeGoals:lire(goals,["home","domicile"],null),
+  awayGoals:lire(goals,["away","exterieur"],null),
+  league:lire(league,["name","nom"],"Football"),
+  country:lire(league,["country","pays"],""),
+  status:lire(status,["short","court"],"NS"),
+  elapsed:status.elapsed||status.minute||null
+ };
+}
+
+function estEnCours(s){
+ return ["1H","HT","2H","ET","P","LIVE","IN_PLAY"].includes(String(s).toUpperCase());
+}
+
+function estTermine(s){
+ return ["FT","AET","PEN"].includes(String(s).toUpperCase());
+}
+
+function statutTexte(m){
+ if(estEnCours(m.status))return "🔴 EN DIRECT";
+ if(estTermine(m.status))return "TERMINÉ";
+ return "À VENIR";
+}
+
+function carteMatch(m){
+ const score=(m.homeGoals!==null&&m.awayGoals!==null)
+  ?m.homeGoals+" - "+m.awayGoals:"VS";
+ const logo1=m.homeLogo?'<img src="'+echapper(m.homeLogo)+'" alt="" loading="lazy">':"";
+ const logo2=m.awayLogo?'<img src="'+echapper(m.awayLogo)+'" alt="" loading="lazy">':"";
+ const bouton=m.id&&!estTermine(m.status)
+  ?'<button class="bouton-prono" onclick="chargerPronostic(\''+echapper(m.id)+'\')">📊 Voir le pronostic</button>':"";
+
+ return '<div class="match">'+
+  '<div class="ligue">'+echapper(m.country)+(m.country?" • ":"")+echapper(m.league)+'</div>'+
+  '<div class="equipes">'+
+   '<div class="equipe">'+logo1+echapper(m.home)+'</div>'+
+   '<div class="score">'+echapper(score)+'</div>'+
+   '<div class="equipe">'+logo2+echapper(m.away)+'</div>'+
+  '</div>'+
+  '<div class="heure">'+(m.date?echapper(heureDakar(m.date)):"--:--")+
+  ' • <span class="statut">'+echapper(statutTexte(m))+'</span></div>'+
+  bouton+'</div>';
 }
 
 async function chargerMatchs(){
-  const zone = document.getElementById('liste-matchs');
-  const resume = document.getElementById('resume-matchs');
+ const zone=document.getElementById("liste-matchs");
+ zone.innerHTML='<p class="message">Chargement des matchs...</p>';
 
-  zone.innerHTML = '<p class="message">Chargement des matchs...</p>';
+ try{
+  const r=await fetch(API_URL+"/api/fixtures/today");
+  if(!r.ok)throw new Error("Erreur "+r.status);
+  const data=await r.json();
+  const liste=Array.isArray(data.response)?data.response:[];
+  matchsDuJour=liste.map(donneesMatch).filter(m=>m.id);
 
-  try{
-    const reponse = await fetch(API_URL + '/api/fixtures/today');
+  document.getElementById("resume-matchs").textContent=
+   matchsDuJour.length+" match(s) disponible(s) aujourd'hui.";
 
-    if(!reponse.ok){
-      throw new Error('Erreur serveur : ' + reponse.status);
-    }
-
-    const donnees = await reponse.json();
-    const matchs = donnees.response || [];
-
-    if(matchs.length === 0){
-      zone.innerHTML = '<p class="message">Aucun match disponible pour aujourd’hui.</p>';
-      resume.textContent = 'Aucun match disponible.';
-      return;
-    }
-
-    let html = '';
-
-    matchs.forEach(match=>{
-      const fixture = match.fixture || {};
-      const ligue = match.league || {};
-      const equipes = match.teams || {};
-      const domicile = equipes.home || {};
-      const exterieur = equipes.away || {};
-      const buts = match.goals || {};
-      const statut = fixture.status || {};
-
-      const heure = fixture.date ? heureDakar(fixture.date) : '--:--';
-      const enCours = ['1H','HT','2H','ET','P','LIVE'].includes(statut.short);
-      const termine = ['FT','AET','PEN'].includes(statut.short);
-
-      const score = (buts.home ?? '-') + ' - ' + (buts.away ?? '-');
-
-      let etat = enCours
-        ? 'EN DIRECT' + (statut.elapsed != null ? ' • ' + statut.elapsed + "'" : '')
-        : termine ? 'TERMINÉ' : 'À VENIR';
-
-      html += `
-        <div class="match">
-          <div class="ligue">
-            ${echapper(ligue.country || '')} • ${echapper(ligue.name || 'Football')}
-          </div>
-
-          <div class="equipes">
-            <div class="equipe">
-              ${domicile.logo ? `<img src="${echapper(domicile.logo)}" alt="" loading="lazy">` : ''}
-              ${echapper(domicile.name || 'Équipe domicile')}
-            </div>
-
-            <div class="score">${echapper(score)}</div>
-
-            <div class="equipe">
-              ${exterieur.logo ? `<img src="${echapper(exterieur.logo)}" alt="" loading="lazy">` : ''}
-              ${echapper(exterieur.name || 'Équipe extérieure')}
-            </div>
-          </div>
-
-          <div class="heure">
-            ${echapper(heure)} • <span class="statut">${echapper(etat)}</span>
-          </div>
-        </div>
-      `;
-    });
-
-    zone.innerHTML = html;
-    resume.textContent = matchs.length + ' match(s) disponible(s) aujourd’hui.';
-
-  }catch(erreur){
-    console.error(erreur);
-    zone.innerHTML = '<p class="message">Impossible de charger les matchs. Vérifie ta connexion et réessaie.</p>';
-    resume.textContent = 'Les matchs ne sont pas disponibles pour le moment.';
+  if(!matchsDuJour.length){
+   zone.innerHTML='<p class="message">Aucun match disponible aujourd’hui.</p>';
+  }else{
+   zone.innerHTML=matchsDuJour.map(carteMatch).join("");
   }
+
+  afficherListePronostics();
+  afficherResultats();
+
+ }catch(e){
+  console.error(e);
+  zone.innerHTML='<p class="message">Impossible de charger les matchs. Réessaie plus tard.</p>';
+  document.getElementById("resume-matchs").textContent="Serveur temporairement indisponible.";
+ }
+}
+
+function afficherListePronostics(){
+ const zone=document.getElementById("liste-pronostics");
+ const disponibles=matchsDuJour.filter(m=>!estTermine(m.status));
+
+ if(!disponibles.length){
+  zone.innerHTML='<p class="message">Aucun match à analyser actuellement.</p>';
+  return;
+ }
+
+ zone.innerHTML=disponibles.map(m=>
+  '<div class="match">'+
+  '<div class="ligue">'+echapper(m.league)+'</div>'+
+  '<strong>'+echapper(m.home)+' - '+echapper(m.away)+'</strong>'+
+  '<button class="bouton-prono" onclick="chargerPronostic(\''+echapper(m.id)+'\')">Obtenir le pronostic</button>'+
+  '</div>'
+ ).join("");
+}
+
+function afficherResultats(){
+ const zone=document.getElementById("liste-resultats");
+ const termines=matchsDuJour.filter(m=>estTermine(m.status));
+
+ if(!termines.length){
+  zone.innerHTML='<p class="message">Aucun match terminé pour le moment.</p>';
+  return;
+ }
+ zone.innerHTML=termines.map(m=>
+  '<div class="match"><div class="ligue">'+echapper(m.league)+'</div>'+
+  '<div class="equipes"><div class="equipe">'+echapper(m.home)+'</div>'+
+  '<div class="score">'+echapper(m.homeGoals)+' - '+echapper(m.awayGoals)+'</div>'+
+  '<div class="equipe">'+echapper(m.away)+'</div></div>'+
+  '<div class="heure">TERMINÉ</div></div>'
+ ).join("");
+}
+
+function pourcentage(v){
+ const n=Number(v);
+ return Number.isFinite(n)?n.toFixed(1).replace(".",",")+" %":"Non disponible";
+}
+
+function afficherPrediction(data,id){
+ const p=data.prediction||{};
+ const teams=data.teams||{};
+ const home=lire(teams.home||{},["name"],"Équipe domicile");
+ const away=lire(teams.away||{},["name"],"Équipe extérieure");
+ const probs=p.probabilities||{};
+ const goals=p.goals||{};
+ const btts=p.btts||{};
+ const top=Array.isArray(p.topScores)?p.topScores:[];
+ const winner=p.winner==="1"?home:p.winner==="2"?away:"Match nul";
+ const exact=p.exactScore||"Non disponible";
+ const over=lire(goals,["over15","over 1.5","ov er15"],null);
+ const under=lire(goals,["under25","under 2.5"],null);
+
+ let html='<div class="prediction"><h3>📊 Analyse du match</h3>'+
+ '<p><strong>'+echapper(home)+' - '+echapper(away)+'</strong></p>'+
+ '<div class="probas">'+
+ '<div class="proba"><strong>'+pourcentage(probs.homeWin)+'</strong><small>Victoire domicile</small></div>'+
+ '<div class="proba"><strong>'+pourcentage(probs.draw)+'</strong><small>Match nul</small></div>'+
+ '<div class="proba"><strong>'+pourcentage(probs.awayWin)+'</strong><small>Victoire extérieur</small></div>'+
+ '</div>'+
+ '<div class="score-exact"><small>🎯 Score exact estimé</small>'+
+ '<strong>'+echapper(exact)+'</strong>'+
+ '<small>Probabilité : '+pourcentage(p.exactScoreProbability)+'</small></div>'+
+ '<p><strong>Pronostic principal :</strong> '+echapper(winner)+'</p>'+
+ '<div class="statistiques">'+
+ '<div>⚽ Plus de 1,5 but<br><strong>'+pourcentage(over)+'</strong></div>'+
+ '<div>⚽ Moins de 2,5 buts<br><strong>'+pourcentage(under)+'</strong></div>'+
+ '<div>🤝 Les deux marquent<br><strong>'+pourcentage(btts.yes)+'</strong></div>'+
+ '<div>🚫 Au moins une équipe ne marque pas<br><strong>'+pourcentage(btts.no)+'</strong></div>'+
+ '</div>';
+
+ if(top.length){
+  html+='<div class="liste-scores"><strong>Autres scores possibles :</strong><br>'+
+  top.map(s=>echapper(s.score)+" : "+pourcentage(s.probability)).join("<br>")+
+  '</div>';
+ }
+
+ html+='<p class="info">Estimations indicatives produites par le moteur de pronostics. Elles ne garantissent pas le résultat réel.</p></div>';
+
+ document.getElementById("detail-pronostic").innerHTML=html;
+}
+
+async function chargerPronostic(id){
+ const zone=document.getElementById("detail-pronostic");
+ ouvrir("pronostics",document.querySelectorAll("nav button")[2]);
+
+ if(cachePronostics[id]){
+  afficherPrediction(cachePronostics[id],id);
+  return;
+ }
+
+ zone.innerHTML='<p class="message">⏳ Calcul du pronostic en cours...</p>';
+
+ try{
+  const r=await fetch(API_URL+"/api/predictions/"+encodeURIComponent(id));
+  if(!r.ok)throw new Error("Erreur "+r.status);
+  const data=await r.json();
+
+  if(!data.prediction)throw new Error("Pronostic indisponible");
+
+  cachePronostics[id]=data;
+  afficherPrediction(data,id);
+
+ }catch(e){
+  console.error(e);
+  zone.innerHTML='<p class="message">Impossible de calculer ce pronostic. Réessaie dans quelques instants.</p>';
+ }
 }
 
 chargerMatchs();
-setInterval(chargerMatchs, 5 * 60 * 1000);
+setInterval(chargerMatchs,5*60*1000);
 </script>
 
 </body>
