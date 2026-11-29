@@ -27,16 +27,18 @@ jobs:
 
       - name: Installer Gradle
         uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
 
       - name: Installer Android SDK
         uses: android-actions/setup-android@v3
 
+      - name: Accepter les licences Android
+        run: yes | sdkmanager --licenses
+
+      - name: Installer les composants Android
+        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
       - name: Préparer le projet Android
         run: |
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-
           mkdir -p app/src/main/assets
           mkdir -p app/src/main/java/com/pronosticprosenegal/app
 
@@ -128,17 +130,11 @@ jobs:
                   setContentView(webView);
                   webView.loadUrl("file:///android_asset/index.html");
               }
-
-              @Override
-              public void onBackPressed() {
-                  WebView webView = (WebView) findViewById(android.R.id.content).getRootView();
-                  super.onBackPressed();
-              }
           }
           EOF
 
       - name: Construire l'APK
-        run: gradle assembleDebug
+        run: gradle --version && gradle assembleDebug
 
       - name: Publier le fichier APK
         uses: actions/upload-artifact@v4
