@@ -109,7 +109,8 @@ input{width:100%;padding:13px;border-radius:10px;border:1px solid #45516a;backgr
 </section>
 
 <section id="favoris" class="page">
-<h2 class="section-title">⭐ Mes favoris</h2><div id="liste-favoris"></div>
+<h2 class="section-title">⭐ Mes favoris</h2>
+<div id="liste-favoris"></div>
 </section>
 
 <section id="pronostics" class="page">
@@ -118,15 +119,18 @@ input{width:100%;padding:13px;border-radius:10px;border:1px solid #45516a;backgr
 </section>
 
 <section id="historique" class="page">
-<h2 class="section-title">📚 Historique des pronostics</h2><div id="liste-historique"></div>
+<h2 class="section-title">📚 Historique</h2>
+<div id="liste-historique"></div>
 </section>
 
 <section id="resultats" class="page">
-<h2 class="section-title">🏁 Résultats</h2><div id="liste-resultats"></div>
+<h2 class="section-title">🏁 Résultats des matchs</h2>
+<div id="liste-resultats"></div>
 </section>
 
 <section id="competitions" class="page">
-<h2 class="section-title">🏆 Compétitions</h2><div id="liste-competitions">Chargement...</div>
+<h2 class="section-title">🏆 Compétitions</h2>
+<div id="liste-competitions">Chargement...</div>
 </section>
 
 <section id="matchs-competition" class="page">
@@ -139,7 +143,7 @@ input{width:100%;padding:13px;border-radius:10px;border:1px solid #45516a;backgr
 <h2 class="section-title">⚙️ Paramètres</h2>
 <div class="card">
 <h3>🇸🇳 Pronostic Pro Sénégal</h3>
-<p class="small">Version 1.3</p>
+<p class="small">Version 1.4</p>
 <p class="small">Source des matchs : données publiques ESPN.</p>
 <button class="btn-dark" onclick="effacerHistorique()">Effacer l'historique</button>
 </div>
@@ -166,88 +170,184 @@ input{width:100%;padding:13px;border-radius:10px;border:1px solid #45516a;backgr
 
 <script>
 const API_URL="https://pronostic-pro-senegal-api.onrender.com";
+
 let matchs=[];
-let favoris=JSON.parse(localStorage.getItem("pps_favoris")||"[]");
-let historique=JSON.parse(localStorage.getItem("pps_historique")||"[]");
+let favoris=chargerStockage("pps_favoris",[]);
+let historique=chargerStockage("pps_historique",[]);
+let archives=chargerStockage("pps_matchs_archives",[]);
+
+function chargerStockage(cle,defaut){
+try{
+const valeur=JSON.parse(localStorage.getItem(cle));
+return Array.isArray(valeur)?valeur:defaut;
+}catch(e){return defaut;}
+}
+
+function enregistrerStockage(cle,valeur){
+try{localStorage.setItem(cle,JSON.stringify(valeur));}catch(e){}
+}
 
 function ouvrirPage(id,btn){
 document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-const page=document.getElementById(id);if(page)page.classList.add("active");
+const page=document.getElementById(id);
+if(page)page.classList.add("active");
+
 document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
 const bouton=btn||document.querySelector('.nav button[data-page="'+id+'"]');
 if(bouton)bouton.classList.add("active");
+
 if(id==="favoris")afficherFavoris();
 if(id==="historique")afficherHistorique();
 if(id==="competitions")afficherCompetitions();
 if(id==="resultats")afficherResultats();
+
 window.scrollTo(0,0);
 }
 
+function premier(...valeurs){
+for(const v of valeurs){
+if(v!==undefined&&v!==null&&v!=="")return v;
+}
+return null;
+}
+
 function infosMatch(m){
-const f=m.fixture||{};
-const t=m.teams||{};
-const c=m.competition||m.league||{};
-const g=m.goals||{};
-const s=f.status||{};
-return {
-id:f.id||m.id,
-domicile:t.home?.name||m.homeTeam||m.home||m.équipes?.domicile?.nom||"Équipe domicile",
-exterieur:t.away?.name||m.awayTeam||m.away||m.équipes?.extérieur?.nom||"Équipe extérieur",
-ligue:c.name||m.leagueName||m.ligue?.nom||"Autre compétition",
-heure:f.date||m.date||"",
-statut:s.short||m.status?.short||m.status?.type?.state||m.status||"",
-termine:s.completed===true,
-homeScore:g.home??m.goals?.home??m.buts?.domicile??null,
-awayScore:g.away??m.goals?.away??m.buts?.extérieur??null
+const f=m.fixture||m.match?.fixture||{};
+const t=m.teams||m.match?.teams||{};
+const c=m.competition||m.league||m.ligue||{};
+const g=m.goals||m.match?.goals||m.buts||{};
+const s=f.status||m.status||m.match?.status||{};
+
+const statut=typeof s==="string"?s:premier(s.short,s.code,s.type?.state,s.type?.name,m.statusText,m.status);
+
+const homeScore=premier(
+g.home,g.domicile,
+m.score?.fulltime?.home,m.score?.fullTime?.home,
+m.score?.home,m.scores?.home?.total,m.scores?.home,
+t.home?.score,m.homeScore,m.home_score,
+m.equipes?.domicile?.buts
+);
+
+const awayScore=premier(
+g.away,g.exterieur,
+m.score?.fulltime?.away,m.score?.fullTime?.away,
+m.score?.away,m.scores?.away?.total,m.scores?.away,
+t.away?.score,m.awayScore,m.away_score,
+m.equipes?.extérieur?.buts
+);
+
+return{
+id:premier(f.id,m.id,m.fixtureId,m.match?.id),
+domicile:premier(t.home?.name,m.homeTeam,m.home,m.equipes?.domicile?.nom,m.teams?.home?.name,m.home_name)||"Équipe domicile",
+exterieur:premier(t.away?.name,m.awayTeam,m.away,m.equipes?.extérieur?.nom,m.teams?.away?.name,m.away_name)||"Équipe extérieur",
+ligue:premier(c.name,c.title,m.leagueName,m.ligue?.nom,m.competitionName)||"Autre compétition",
+heure:premier(f.date,m.date,m.utcDate,m.match?.date)||"",
+statut:statut||"",
+termine:s.completed===true||m.completed===true||m.status?.completed===true,
+homeScore,
+awayScore
 };
 }
 
+function estTermine(x){
+const s=String(x.statut||"").toUpperCase();
+return x.termine||["FT","AET","PEN","FINISHED","POST","ENDED","FULL_TIME"].includes(s);
+}
+
+function estEnDirect(x){
+const s=String(x.statut||"").toUpperCase();
+return ["1H","HT","2H","ET","P","LIVE","IN","Q1","Q2","Q3","Q4"].includes(s);
+}
+
 function statutTexte(x){
-const s=String(x.statut).toUpperCase();
-if(x.termine||["FT","AET","PEN","FINISHED","POST"].includes(s))return '<span class="status status-ft">✓ TERMINÉ</span>';
-if(["1H","HT","2H","ET","P","LIVE","IN"].includes(s))return '<span class="status status-live">● EN DIRECT</span>';
+if(estTermine(x))return '<span class="status status-ft">✓ TERMINÉ</span>';
+if(estEnDirect(x))return '<span class="status status-live">● EN DIRECT</span>';
 return '<span class="status status-ns">À VENIR</span>';
 }
 
 function afficherScore(x){
-const s=String(x.statut).toUpperCase();
-const joue=x.homeScore!==null&&x.homeScore!==undefined&&x.awayScore!==null&&x.awayScore!==undefined;
-if(joue&&(x.termine||["FT","AET","PEN","FINISHED","POST","1H","HT","2H","ET","P","LIVE","IN"].includes(s))){
-return `<span class="score">${echapper(String(x.homeScore))} - ${echapper(String(x.awayScore))}</span>`;
+const home=x.homeScore;
+const away=x.awayScore;
+const disponible=home!==null&&home!==undefined&&away!==null&&away!==undefined;
+
+if(disponible&&(estTermine(x)||estEnDirect(x))){
+return `<span class="score">${echapper(String(home))} - ${echapper(String(away))}</span>`;
 }
 return "<span>VS</span>";
 }
 
+function dateMatch(heure){
+if(!heure)return "Horaire non disponible";
+const d=new Date(heure);
+if(isNaN(d.getTime()))return echapper(String(heure));
+return d.toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"});
+}
+
 function actualiserTableau(){
-const live=matchs.filter(m=>["1H","HT","2H","ET","P","LIVE","IN"].includes(String(infosMatch(m).statut).toUpperCase())).length;
-const finis=matchs.filter(m=>infosMatch(m).termine||["FT","AET","PEN","FINISHED","POST"].includes(String(infosMatch(m).statut).toUpperCase())).length;
+const live=matchs.filter(m=>estEnDirect(infosMatch(m))).length;
+const finis=matchs.filter(m=>estTermine(infosMatch(m))).length;
+
 document.getElementById("stat-matchs").textContent=matchs.length;
 document.getElementById("stat-live").textContent=live;
 document.getElementById("stat-finis").textContent=finis;
 document.getElementById("stat-favoris").textContent=favoris.length;
 }
 
+function archiverMatchs(liste){
+const parId=new Map();
+
+archives.forEach(m=>{
+const id=infosMatch(m).id;
+if(id!==null&&id!==undefined)parId.set(String(id),m);
+});
+
+liste.forEach(m=>{
+const id=infosMatch(m).id;
+if(id!==null&&id!==undefined)parId.set(String(id),m);
+});
+
+archives=Array.from(parId.values()).slice(-500);
+enregistrerStockage("pps_matchs_archives",archives);
+}
+
 async function chargerMatchs(){
 const zone=document.getElementById("liste-matchs");
 zone.innerHTML='<div class="card">Chargement des matchs...</div>';
+
 try{
 const r=await fetch(API_URL+"/api/fixtures/today");
 if(!r.ok)throw new Error("Erreur serveur");
+
 const data=await r.json();
-matchs=data.response||data.fixtures||data.matches||[];
+
+let liste=data.response||data.fixtures||data.matches||data.data||[];
+if(!Array.isArray(liste)&&Array.isArray(liste.response))liste=liste.response;
+if(!Array.isArray(liste))liste=[];
+
+matchs=liste;
+archiverMatchs(matchs);
+
 afficherMatchs(matchs,zone);
 actualiserTableau();
+
 }catch(e){
 zone.innerHTML='<div class="card">Impossible de charger les matchs. Vérifie ta connexion et réessaie.</div>';
+actualiserTableau();
 }
 }
 
 function afficherMatchs(liste,zone){
-if(!liste.length){zone.innerHTML='<div class="card empty">Aucun match disponible pour le moment.</div>';return;}
+if(!liste.length){
+zone.innerHTML='<div class="card empty">Aucun match disponible pour le moment.</div>';
+return;
+}
+
 zone.innerHTML=liste.map(m=>{
 const x=infosMatch(m);
-const date=x.heure?new Date(x.heure).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"}):"Horaire non disponible";
-const estFini=x.termine||["FT","AET","PEN","FINISHED","POST"].includes(String(x.statut).toUpperCase());
+const date=dateMatch(x.heure);
+const id=echapperAttribut(String(x.id??""));
+const estFini=estTermine(x);
+
 return `<div class="card">
 <div class="small">🏆 ${echapper(x.ligue)}</div>
 <div class="match">
@@ -257,11 +357,11 @@ ${afficherScore(x)}
 </div>
 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
 ${statutTexte(x)}
-<span class="small">${echapper(date)}</span>
+<span class="small">${date}</span>
 </div>
 <div class="match-actions">
-${!estFini?`<button onclick="chargerPronostic('${echapperAttribut(x.id)}')">Voir le pronostic</button>`:'<button class="btn-dark" onclick="chargerPronostic(\\'${echapperAttribut(x.id)}\\')">Analyse</button>'}
-<button class="btn-yellow" onclick="basculerFavori('${echapperAttribut(x.id)}')">${favoris.includes(String(x.id))?'★ Favori':'☆ Favori'}</button>
+<button ${id?"":"disabled"} onclick="chargerPronostic('${id}')">${estFini?"Voir l'analyse":"Voir le pronostic"}</button>
+<button class="btn-yellow" ${id?"":"disabled"} onclick="basculerFavori('${id}')">${favoris.includes(String(x.id))?"★ Favori":"☆ Favori"}</button>
 </div>
 </div>`;
 }).join("");
@@ -269,23 +369,122 @@ ${!estFini?`<button onclick="chargerPronostic('${echapperAttribut(x.id)}')">Voir
 
 function afficherResultats(){
 const zone=document.getElementById("liste-resultats");
-const finis=matchs.filter(m=>{const x=infosMatch(m);return x.termine||["FT","AET","PEN","FINISHED","POST"].includes(String(x.statut).toUpperCase());});
+const tous=[...archives,...matchs];
+const uniques=new Map();
+
+tous.forEach(m=>{
+const x=infosMatch(m);
+if(x.id!==null&&x.id!==undefined&&estTermine(x)){
+uniques.set(String(x.id),m);
+}
+});
+
+const finis=Array.from(uniques.values()).sort((a,b)=>{
+return new Date(infosMatch(b).heure||0)-new Date(infosMatch(a).heure||0);
+});
+
+if(!finis.length){
+zone.innerHTML='<div class="card empty">Aucun résultat terminé enregistré pour le moment. Actualise les matchs pour récupérer les derniers scores.</div>';
+return;
+}
+
 afficherMatchs(finis,zone);
+}
+
+function afficherHistorique(){
+const zone=document.getElementById("liste-historique");
+const tous=[...archives,...matchs];
+const uniques=new Map();
+
+tous.forEach(m=>{
+const x=infosMatch(m);
+if(x.id!==null&&x.id!==undefined&&estTermine(x)){
+uniques.set(String(x.id),m);
+}
+});
+
+const finis=Array.from(uniques.values()).sort((a,b)=>{
+return new Date(infosMatch(b).heure||0)-new Date(infosMatch(a).heure||0);
+});
+
+let html='<h3>🏁 Anciens matchs et résultats</h3>';
+
+if(finis.length){
+html+=finis.map(m=>{
+const x=infosMatch(m);
+return `<div class="card">
+<div class="small">🏆 ${echapper(x.ligue)}</div>
+<div class="match">
+<strong>${echapper(x.domicile)}</strong>
+${afficherScore(x)}
+<strong>${echapper(x.exterieur)}</strong>
+</div>
+<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+${statutTexte(x)}
+<span class="small">${dateMatch(x.heure)}</span>
+</div>
+</div>`;
+}).join("");
+}else{
+html+='<div class="card empty">Aucun ancien résultat enregistré pour le moment.</div>';
+}
+
+html+='<h3>🎯 Pronostics consultés</h3>';
+
+if(historique.length){
+html+=historique.map(h=>`
+<div class="card">
+<p><strong>${echapper(h.domicile||"Pronostic consulté")} ${h.exterieur?" - "+echapper(h.exterieur):""}</strong></p>
+<span class="small">${new Date(h.date).toLocaleString("fr-FR")}</span>
+${h.score!==undefined&&h.score!==null?`<p>Score du match : <strong class="score">${echapper(String(h.score))}</strong></p>`:""}
+<p class="small">Match ID : ${echapper(String(h.id))}</p>
+<button onclick="chargerPronostic('${echapperAttribut(h.id)}')">Revoir le pronostic</button>
+</div>`).join("");
+}else{
+html+='<div class="card empty">Aucun pronostic consulté pour le moment.</div>';
+}
+
+zone.innerHTML=html;
 }
 
 async function chargerPronostic(id){
 ouvrirPage("pronostics");
 const zone=document.getElementById("detail-pronostic");
-zone.innerHTML="Analyse du match en cours...";
+zone.innerHTML='<div class="card">Analyse du match en cours...</div>';
+
+const match=matchs.concat(archives).find(m=>String(infosMatch(m).id)===String(id));
+const info=match?infosMatch(match):{};
+
 try{
 const r=await fetch(API_URL+"/api/predictions/"+encodeURIComponent(id));
 if(!r.ok)throw new Error("Pronostic indisponible");
-const d=await r.json();const p=d.prediction||d;
+
+const d=await r.json();
+const p=d.prediction||d;
+
 afficherPronostic(p,id);
-historique.unshift({id:id,date:new Date().toISOString(),prediction:p});
-historique=historique.slice(0,50);
-localStorage.setItem("pps_historique",JSON.stringify(historique));
-}catch(e){zone.innerHTML='<div class="card">Pronostic indisponible pour ce match. Réessaie plus tard.</div>';}
+
+historique.unshift({
+id:String(id),
+date:new Date().toISOString(),
+domicile:info.domicile||p.home||"",
+exterieur:info.exterieur||p.away||"",
+score:info.homeScore!==null&&info.homeScore!==undefined&&info.awayScore!==null&&info.awayScore!==undefined?info.homeScore+" - "+info.awayScore:null
+});
+
+const vus=new Set();
+historique=historique.filter(h=>{
+const cle=String(h.id);
+if(vus.has(cle))return false;
+vus.add(cle);
+return true;
+}).slice(0,100);
+
+enregistrerStockage("pps_historique",historique);
+
+}catch(e){
+zone.innerHTML='<div class="card">Pronostic indisponible pour ce match. Réessaie plus tard.</div>';
+}
 }
 
 function afficherPronostic(p,id){
@@ -299,10 +498,15 @@ const score=p.exactScore||p.score||"Non disponible";
 const btts=p.btts||p.bothTeamsToScore||{};
 const over=p.over25??p.over25Goals??"—";
 const under=p.under25??p.under25Goals??"—";
+
 zone.innerHTML=`<div class="card">
 <div class="tag">ANALYSE INDICATIVE</div>
 <h3>${echapper(home)} - ${echapper(away)}</h3>
-<div class="prob"><div>1<b>${ph}%</b></div><div>N<b>${pd}%</b></div><div>2<b>${pa}%</b></div></div>
+<div class="prob">
+<div>1<b>${echapper(String(ph))}%</b></div>
+<div>N<b>${echapper(String(pd))}%</b></div>
+<div>2<b>${echapper(String(pa))}%</b></div>
+</div>
 <p>🎯 Score exact estimé : <strong>${echapper(String(score))}</strong></p>
 <p>⚽ Plus de 2,5 buts : <strong>${echapper(String(over))}</strong></p>
 <p>⚽ Moins de 2,5 buts : <strong>${echapper(String(under))}</strong></p>
@@ -315,33 +519,44 @@ zone.innerHTML=`<div class="card">
 function basculerFavori(id){
 id=String(id);
 favoris=favoris.includes(id)?favoris.filter(x=>x!==id):[...favoris,id];
-localStorage.setItem("pps_favoris",JSON.stringify(favoris));
-actualiserTableau();afficherFavoris();
+enregistrerStockage("pps_favoris",favoris);
+actualiserTableau();
+afficherFavoris();
 }
 
 function afficherFavoris(){
 const zone=document.getElementById("liste-favoris");
-const liste=matchs.filter(m=>favoris.includes(String(infosMatch(m).id)));
-afficherMatchs(liste,zone);
-}
+const liste=matchs.concat(archives).filter(m=>favoris.includes(String(infosMatch(m).id)));
+const uniques=new Map();
 
-function afficherHistorique(){
-const zone=document.getElementById("liste-historique");
-if(!historique.length){zone.innerHTML='<div class="card empty">Aucun pronostic consulté.</div>';return;}
-zone.innerHTML=historique.map(h=>`<div class="card"><p>Pronostic consulté</p><span class="small">${new Date(h.date).toLocaleString("fr-FR")}</span><p>Match ID : ${echapper(String(h.id))}</p><button onclick="chargerPronostic('${echapperAttribut(h.id)}')">Revoir</button></div>`).join("");
+liste.forEach(m=>uniques.set(String(infosMatch(m).id),m));
+afficherMatchs(Array.from(uniques.values()),zone);
 }
 
 function effacerHistorique(){
-if(confirm("Effacer tout l'historique ?")){
-historique=[];localStorage.removeItem("pps_historique");afficherHistorique();
+if(confirm("Effacer l'historique des pronostics et des anciens résultats enregistrés ?")){
+historique=[];
+archives=[];
+localStorage.removeItem("pps_historique");
+localStorage.removeItem("pps_matchs_archives");
+afficherHistorique();
+afficherResultats();
 }
 }
 
 function afficherCompetitions(){
 const zone=document.getElementById("liste-competitions");
 const noms=[...new Set(matchs.map(m=>infosMatch(m).ligue))].filter(Boolean);
-if(!noms.length){zone.innerHTML='<div class="card">Aucune compétition chargée. Actualise les matchs d’abord.</div>';return;}
-zone.innerHTML=noms.map(n=>`<div class="card"><button class="btn-dark" style="width:100%;text-align:left" onclick="afficherMatchsCompetition('${echapperAttribut(n)}')">🏆 ${echapper(n)}　›</button></div>`).join("");
+
+if(!noms.length){
+zone.innerHTML='<div class="card">Aucune compétition chargée. Actualise les matchs d’abord.</div>';
+return;
+}
+
+zone.innerHTML=noms.map(n=>`
+<div class="card">
+<button class="btn-dark" style="width:100%;text-align:left" onclick="afficherMatchsCompetition('${echapperAttribut(n)}')">🏆 ${echapper(n)}　›</button>
+</div>`).join("");
 }
 
 function afficherMatchsCompetition(nom){
@@ -351,9 +566,14 @@ afficherMatchs(matchs.filter(m=>infosMatch(m).ligue===nom),document.getElementBy
 }
 
 function echapper(s){
-return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+return String(s).replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
 }
-function echapperAttribut(s){return echapper(s).replace(/`/g,"&#96;");}
+
+function echapperAttribut(s){
+return echapper(s).replace(/`/g,"&#96;");
+}
 
 actualiserTableau();
 chargerMatchs();
