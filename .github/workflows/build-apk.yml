@@ -8,6 +8,7 @@ on:
       - main
     paths:
       - 'index.html'
+      - 'logo.png'
       - '.github/workflows/build-apk.yml'
 
 jobs:
@@ -32,7 +33,6 @@ jobs:
 
       - name: Configurer Android SDK
         run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
           echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
 
@@ -40,7 +40,6 @@ jobs:
         run: |
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           if [ ! -f "$SDKMANAGER" ]; then
-            echo "sdkmanager introuvable. Recherche dans le SDK..."
             find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f
             exit 1
           fi
@@ -62,7 +61,10 @@ jobs:
           mkdir -p app/src/main/assets
           mkdir -p app/src/main/java/com/pronosticprosenegal/app
 
+          test -f logo.png || (echo "ERREUR : logo.png introuvable à la racine du dépôt" && exit 1)
+
           cp index.html app/src/main/assets/index.html
+          cp logo.png app/src/main/assets/logo.png
 
           cat > settings.gradle <<'EOF'
           pluginManagement {
@@ -102,8 +104,8 @@ jobs:
                   applicationId 'com.pronosticprosenegal.app'
                   minSdk 23
                   targetSdk 35
-                  versionCode 1
-                  versionName '1.0'
+                  versionCode 2
+                  versionName '1.1'
               }
           }
           EOF
@@ -114,6 +116,8 @@ jobs:
               <application
                   android:theme="@android:style/Theme.Material.Light.NoActionBar"
                   android:label="Pronostic Pro Sénégal"
+                  android:icon="@mipmap/ic_launcher"
+                  android:roundIcon="@mipmap/ic_launcher"
                   android:usesCleartextTraffic="false">
                   <activity
                       android:name=".MainActivity"
@@ -152,6 +156,39 @@ jobs:
               }
           }
           EOF
+
+      - name: Créer les icônes Android
+        run: |
+          python3 -m pip install pillow
+          python3 - <<'PY'
+          from PIL import Image, ImageOps
+          import os
+
+          source = Image.open("logo.png").convert("RGBA")
+          canvas_size = 512
+          background = Image.new("RGBA", (canvas_size, canvas_size), "#101522")
+
+          source.thumbnail((440, 440), Image.Resampling.LANCZOS)
+          x = (canvas_size - source.width) // 2
+          y = (canvas_size - source.height) // 2
+          background.alpha_composite(source, (x, y))
+
+          sizes = {
+              "mdpi": 48,
+              "hdpi": 72,
+              "xhdpi": 96,
+              "xxhdpi": 144,
+              "xxxhdpi": 192
+          }
+
+          for density, size in sizes.items():
+              folder = f"app/src/main/res/mipmap-{density}"
+              os.makedirs(folder, exist_ok=True)
+              icon = background.resize((size, size), Image.Resampling.LANCZOS)
+              icon.save(f"{folder}/ic_launcher.png")
+
+          print("Icônes Android créées avec succès.")
+          PY
 
       - name: Construire l'APK
         run: gradle assembleDebug
