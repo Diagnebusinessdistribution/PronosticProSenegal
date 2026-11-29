@@ -4,143 +4,321 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101010">
+<meta name="theme-color" content="#c90028">
 <title>Pronostic Pro Sénégal</title>
 
 <style>
-:root{
---bg:#101010;
---card:#1c1c1c;
---red:#e32636;
---yellow:#f5c400;
---green:#159447;
---white:#fff;
---muted:#aaa;
+:root {
+  --bg:#101522;
+  --card:#1c2638;
+  --card2:#25334c;
+  --red:#c90028;
+  --red2:#e00032;
+  --yellow:#ffd000;
+  --white:#fff;
+  --muted:#aeb9cb;
 }
+
 *{box-sizing:border-box}
+
 body{
-margin:0;
-background:var(--bg);
-color:var(--white);
-font-family:Arial,sans-serif;
-padding-bottom:85px;
+  margin:0;
+  background:var(--bg);
+  color:var(--white);
+  font-family:Arial,sans-serif;
+  padding-bottom:105px;
 }
+
 header{
-background:#181818;
-padding:12px 15px;
-border-bottom:2px solid var(--yellow);
-display:flex;
-align-items:center;
-justify-content:center;
-gap:12px;
+  background:linear-gradient(110deg,#b90025,#e00032);
+  padding:20px 15px;
+  min-height:145px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  box-shadow:0 4px 15px #0005;
 }
-header img{
-width:58px;
-height:58px;
-object-fit:cover;
-border-radius:50%;
-border:2px solid var(--yellow);
+
+.brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:0;
 }
-.header-text{text-align:left}
-header h1{
-margin:0;
-color:var(--yellow);
-font-size:19px;
+
+.logo{
+  width:84px;
+  height:84px;
+  object-fit:contain;
+  border-radius:16px;
 }
-header p{
-margin:5px 0 0;
-color:#ddd;
-font-size:11px;
+
+.brand h1{
+  font-size:clamp(19px,5vw,29px);
+  margin:0;
+  font-weight:900;
+  white-space:nowrap;
 }
+
+.brand p{
+  margin:8px 0 0;
+  color:#ffe5a0;
+  font-size:15px;
+  font-weight:bold;
+}
+
+.settings{
+  width:65px;
+  height:65px;
+  flex-shrink:0;
+  background:#ffffff22;
+  border:1px solid #ffffff22;
+  border-radius:18px;
+  font-size:29px;
+}
+
 main{
-padding:15px;
-max-width:700px;
-margin:auto;
+  padding:20px 15px;
+  max-width:750px;
+  margin:auto;
 }
+
 .page{display:none}
 .page.active{display:block}
-h2{
-font-size:19px;
-color:var(--yellow);
-margin:8px 0 15px;
+
+.hero{
+  background:linear-gradient(125deg,#b90028,#e00032);
+  padding:30px 25px;
+  border-radius:28px;
+  margin:5px 0 25px;
+  box-shadow:0 8px 20px #0003;
 }
+
+.hero-tag{
+  display:inline-block;
+  background:#ffffff25;
+  padding:10px 16px;
+  border-radius:30px;
+  font-size:15px;
+  margin-bottom:15px;
+}
+
+.hero h2{
+  font-size:36px;
+  color:white;
+  margin:10px 0 25px;
+}
+
+.hero p{
+  font-size:21px;
+  line-height:1.5;
+  margin-bottom:28px;
+}
+
+.hero button{
+  background:var(--yellow);
+  color:#171717;
+  padding:18px 24px;
+  border-radius:15px;
+  font-size:20px;
+  font-weight:900;
+}
+
+.dashboard{
+  background:var(--card);
+  padding:20px;
+  border:1px solid #354157;
+  border-radius:25px;
+  margin-bottom:20px;
+}
+
+.dashboard h2{
+  color:white;
+  font-size:27px;
+  margin:5px 0 25px;
+}
+
+.stats{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:15px;
+}
+
+.stat{
+  background:var(--card2);
+  border-radius:20px;
+  padding:22px 18px;
+  min-height:145px;
+}
+
+.stat span{
+  display:block;
+  color:var(--muted);
+  font-size:19px;
+  line-height:1.4;
+}
+
+.stat strong{
+  display:block;
+  color:var(--yellow);
+  font-size:36px;
+  margin-top:10px;
+}
+
 .card{
-background:var(--card);
-padding:15px;
-border-radius:12px;
-margin-bottom:12px;
-border:1px solid #303030;
+  background:var(--card);
+  border:1px solid #354157;
+  border-radius:18px;
+  padding:18px;
+  margin-bottom:15px;
 }
+
+h2.section-title{
+  font-size:25px;
+  color:var(--yellow);
+  margin:10px 0 20px;
+}
+
+h3{font-size:20px}
+
 button{
-border:0;
-border-radius:9px;
-padding:12px;
-background:var(--red);
-color:white;
-font-weight:bold;
-cursor:pointer;
+  border:0;
+  border-radius:12px;
+  padding:13px 17px;
+  background:var(--red);
+  color:white;
+  font-weight:bold;
+  font-size:15px;
+  cursor:pointer;
 }
+
 button:active{opacity:.75}
-.btn-yellow{background:var(--yellow);color:#111}
-.btn-dark{background:#333;color:white}
-.nav{
-position:fixed;
-bottom:0;
-left:0;
-right:0;
-background:#181818;
-display:flex;
-justify-content:space-around;
-padding:9px 3px;
-border-top:1px solid #444;
-z-index:10;
+
+.btn-yellow{
+  background:var(--yellow);
+  color:#151515;
 }
-.nav button{
-background:transparent;
-color:#ddd;
-font-size:11px;
-padding:7px 3px;
-flex:1;
+
+.btn-dark{
+  background:#354157;
+  color:white;
 }
-.nav button.active{color:var(--yellow)}
-.match{
-display:flex;
-justify-content:space-between;
-align-items:center;
-gap:10px;
+
+.small{
+  font-size:13px;
+  color:var(--muted);
 }
-.match strong{font-size:14px}
-.small{font-size:12px;color:var(--muted)}
+
 .tag{
-display:inline-block;
-padding:5px 8px;
-background:#333;
-border-radius:6px;
-font-size:11px;
-margin:3px;
+  display:inline-block;
+  padding:6px 10px;
+  background:#354157;
+  border-radius:8px;
+  font-size:12px;
+  margin:3px;
 }
-.prob{display:flex;gap:8px;margin:12px 0}
+
+.match{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin:15px 0;
+}
+
+.match strong{
+  font-size:15px;
+  text-align:center;
+}
+
+.prob{
+  display:flex;
+  gap:8px;
+  margin:15px 0;
+}
+
 .prob div{
-background:#292929;
-padding:10px;
-border-radius:8px;
-flex:1;
-text-align:center;
+  background:var(--card2);
+  padding:12px;
+  border-radius:12px;
+  flex:1;
+  text-align:center;
 }
+
 .prob b{
-display:block;
-color:var(--yellow);
-font-size:18px;
-margin-top:5px;
+  display:block;
+  color:var(--yellow);
+  font-size:21px;
+  margin-top:7px;
 }
-.home-logo{
-display:block;
-width:115px;
-height:115px;
-object-fit:cover;
-border-radius:50%;
-margin:0 auto 12px;
-border:3px solid var(--yellow);
+
+input{
+  width:100%;
+  padding:13px;
+  border-radius:10px;
+  border:1px solid #45516a;
+  background:var(--card2);
+  color:white;
+  margin:8px 0;
+}
+
+.nav{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  min-height:105px;
+  background:#171e2e;
+  border-top:2px solid #303b50;
+  display:flex;
+  justify-content:space-around;
+  align-items:center;
+  padding:8px 3px calc(8px + env(safe-area-inset-bottom));
+  z-index:100;
+}
+
+.nav button{
+  flex:1;
+  min-width:0;
+  background:transparent;
+  color:#aeb9cb;
+  padding:8px 2px;
+  border-radius:10px;
+  font-size:14px;
+  font-weight:normal;
+  line-height:1.4;
+}
+
+.nav button .nav-icon{
+  display:block;
+  font-size:32px;
+  margin-bottom:5px;
+}
+
+.nav button.active{
+  color:var(--yellow);
+  font-weight:bold;
+}
+
+.empty{
+  text-align:center;
+  padding:25px;
+  color:var(--muted);
+}
+
+@media(max-width:380px){
+  .logo{width:65px;height:65px}
+  .brand h1{font-size:18px}
+  .brand p{font-size:12px}
+  .settings{width:52px;height:52px}
+  .hero h2{font-size:30px}
+  .hero p{font-size:18px}
+  .stat{padding:17px 12px}
+  .stat span{font-size:16px}
+  .stat strong{font-size:31px}
+  .nav button{font-size:12px}
+  .nav button .nav-icon{font-size:27px}
 }
 </style>
 </head>
@@ -148,99 +326,139 @@ border:3px solid var(--yellow);
 <body>
 
 <header>
-<img src="logo.png" alt="Logo Pronostic Pro Sénégal">
-<div class="header-text">
-<h1>PRONOSTIC PRO</h1>
-<p>SÉNÉGAL • FOOTBALL 🇸🇳</p>
-</div>
+  <div class="brand">
+    <img class="logo" src="logo.png" alt="Logo Pronostic Pro Sénégal"
+         onerror="this.style.display='none'">
+    <div>
+      <h1>PRONOSTIC PRO</h1>
+      <p>SÉNÉGAL • FOOTBALL</p>
+    </div>
+  </div>
+  <button class="settings" onclick="ouvrirPage('parametres')">⚙️</button>
 </header>
 
 <main>
 
 <section id="accueil" class="page active">
-<h2>🏠 Accueil</h2>
 
-<div class="card" style="text-align:center">
-<img src="logo.png" alt="Logo officiel" class="home-logo">
-<h3>Bienvenue sur Pronostic Pro Sénégal ! 🇸🇳</h3>
-<p>Tous les matchs, résultats et pronostics du football au même endroit.</p>
-<button onclick="ouvrirPage('matchs')">Voir les matchs →</button>
-</div>
+  <div class="hero">
+    <div class="hero-tag">⚽ FOOTBALL EN DIRECT</div>
+    <h2>Bienvenue ! 🇸🇳</h2>
+    <p>Tous les matchs, résultats et pronostics du football au même endroit.</p>
+    <button onclick="ouvrirPage('matchs')">Voir les matchs →</button>
+  </div>
 
-<div class="card">
-<h3>📊 Informations</h3>
-<p class="small">Consulte les matchs du jour et leurs estimations de pronostics.</p>
-<p class="small">Les probabilités sont indicatives et ne garantissent aucun résultat.</p>
-</div>
+  <div class="dashboard">
+    <h2>📊 Tableau de bord</h2>
+    <div class="stats">
+      <div class="stat">
+        <span>Matchs du jour</span>
+        <strong id="stat-matchs">0</strong>
+      </div>
+      <div class="stat">
+        <span>En direct</span>
+        <strong id="stat-live">0</strong>
+      </div>
+      <div class="stat">
+        <span>Matchs terminés</span>
+        <strong id="stat-finis">0</strong>
+      </div>
+      <div class="stat">
+        <span>Mes favoris</span>
+        <strong id="stat-favoris">0</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🇸🇳 Bienvenue sur Pronostic Pro Sénégal</h3>
+    <p class="small">Retrouve les matchs, les analyses et les estimations de pronostics.</p>
+    <p class="small">Les probabilités sont indicatives et ne garantissent aucun résultat.</p>
+  </div>
+
 </section>
 
 <section id="matchs" class="page">
-<h2>⚽ Matchs du jour</h2>
-<button class="btn-yellow" onclick="chargerMatchs()">Actualiser les matchs</button>
-<div id="liste-matchs" style="margin-top:15px">Chargement des matchs...</div>
-</section>
-
-<section id="pronostics" class="page">
-<h2>🎯 Pronostics</h2>
-<div id="detail-pronostic" class="card">
-Sélectionne un match dans la rubrique Matchs pour consulter son analyse.
-</div>
+  <h2 class="section-title">⚽ Matchs du jour</h2>
+  <button class="btn-yellow" onclick="chargerMatchs()">Actualiser les matchs</button>
+  <div id="liste-matchs" style="margin-top:18px">Chargement des matchs...</div>
 </section>
 
 <section id="favoris" class="page">
-<h2>⭐ Mes favoris</h2>
-<div id="liste-favoris"></div>
+  <h2 class="section-title">⭐ Mes favoris</h2>
+  <div id="liste-favoris"></div>
+</section>
+
+<section id="pronostics" class="page">
+  <h2 class="section-title">🎯 Pronostics</h2>
+  <div id="detail-pronostic" class="card">
+    Sélectionne un match dans la rubrique Matchs pour consulter son analyse.
+  </div>
 </section>
 
 <section id="historique" class="page">
-<h2>📚 Historique des pronostics</h2>
-<div id="liste-historique"></div>
+  <h2 class="section-title">📚 Historique des pronostics</h2>
+  <div id="liste-historique"></div>
 </section>
 
 <section id="resultats" class="page">
-<h2>🏁 Résultats</h2>
-<div class="card">Les résultats seront affichés selon les données disponibles.</div>
+  <h2 class="section-title">🏁 Résultats</h2>
+  <div class="card">Les résultats seront affichés selon les données disponibles.</div>
 </section>
 
 <section id="competitions" class="page">
-<h2>🏆 Compétitions</h2>
-<div id="liste-competitions"></div>
+  <h2 class="section-title">🏆 Compétitions</h2>
+  <div id="liste-competitions">Chargement...</div>
 </section>
 
 <section id="matchs-competition" class="page">
-<h2 id="titre-competition">Matchs de la compétition</h2>
-<button class="btn-dark" onclick="ouvrirPage('competitions')">← Retour aux compétitions</button>
-<div id="liste-matchs-competition" style="margin-top:15px"></div>
+  <h2 id="titre-competition" class="section-title">Matchs de la compétition</h2>
+  <button class="btn-dark" onclick="ouvrirPage('competitions')">← Retour</button>
+  <div id="liste-matchs-competition" style="margin-top:15px"></div>
 </section>
 
 <section id="parametres" class="page">
-<h2>⚙️ Paramètres</h2>
-<div class="card">
-<img src="logo.png" alt="Logo" class="home-logo">
-<p style="text-align:center">Pronostic Pro Sénégal</p>
-<p class="small" style="text-align:center">Version 2.3</p>
-<button class="btn-dark" onclick="effacerHistorique()">Effacer l'historique</button>
-</div>
+  <h2 class="section-title">⚙️ Paramètres</h2>
+  <div class="card">
+    <h3>🇸🇳 Pronostic Pro Sénégal</h3>
+    <p class="small">Version 1.2</p>
+    <p class="small">Source des matchs : données publiques ESPN.</p>
+    <button class="btn-dark" onclick="effacerHistorique()">Effacer l'historique</button>
+  </div>
 </section>
 
 <section id="plus" class="page">
-<h2>➕ Plus</h2>
-<div class="card">
-<button class="btn-dark" style="width:100%;margin-bottom:8px" onclick="ouvrirPage('competitions')">🏆 Compétitions</button>
-<button class="btn-dark" style="width:100%;margin-bottom:8px" onclick="ouvrirPage('resultats')">🏁 Résultats</button>
-<button class="btn-dark" style="width:100%;margin-bottom:8px" onclick="ouvrirPage('historique')">📚 Historique</button>
-<button class="btn-dark" style="width:100%" onclick="ouvrirPage('parametres')">⚙️ Paramètres</button>
-</div>
+  <h2 class="section-title">☰ Plus</h2>
+  <div class="card">
+    <button class="btn-dark" style="width:100%;margin-bottom:12px"
+      onclick="ouvrirPage('competitions')">🏆 Compétitions</button>
+    <button class="btn-dark" style="width:100%;margin-bottom:12px"
+      onclick="ouvrirPage('resultats')">🏁 Résultats</button>
+    <button class="btn-dark" style="width:100%;margin-bottom:12px"
+      onclick="ouvrirPage('historique')">📚 Historique</button>
+    <button class="btn-dark" style="width:100%"
+      onclick="ouvrirPage('parametres')">⚙️ Paramètres</button>
+  </div>
 </section>
 
 </main>
 
 <nav class="nav">
-<button class="active" onclick="ouvrirPage('accueil',this)">🏠<br>Accueil</button>
-<button onclick="ouvrirPage('matchs',this)">⚽<br>Matchs</button>
-<button onclick="ouvrirPage('favoris',this)">⭐<br>Favoris</button>
-<button onclick="ouvrirPage('pronostics',this)">🎯<br>Pronostics</button>
-<button onclick="ouvrirPage('plus',this)">☰<br>Plus</button>
+  <button class="active" data-page="accueil" onclick="ouvrirPage('accueil',this)">
+    <span class="nav-icon">🏠</span>Accueil
+  </button>
+  <button data-page="matchs" onclick="ouvrirPage('matchs',this)">
+    <span class="nav-icon">⚽</span>Matchs
+  </button>
+  <button data-page="favoris" onclick="ouvrirPage('favoris',this)">
+    <span class="nav-icon">⭐</span>Favoris
+  </button>
+  <button data-page="pronostics" onclick="ouvrirPage('pronostics',this)">
+    <span class="nav-icon">🎯</span>Pronostics
+  </button>
+  <button data-page="plus" onclick="ouvrirPage('plus',this)">
+    <span class="nav-icon">☰</span>Plus
+  </button>
 </nav>
 
 <script>
@@ -251,225 +469,240 @@ let favoris=JSON.parse(localStorage.getItem("pps_favoris")||"[]");
 let historique=JSON.parse(localStorage.getItem("pps_historique")||"[]");
 
 function ouvrirPage(id,btn){
-document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-const page=document.getElementById(id);
-if(page)page.classList.add("active");
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  const page=document.getElementById(id);
+  if(page)page.classList.add("active");
 
-document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
-if(btn)btn.classList.add("active");
+  document.querySelectorAll(".nav button").forEach(b=>{
+    b.classList.remove("active");
+  });
 
-if(id==="favoris")afficherFavoris();
-if(id==="historique")afficherHistorique();
-if(id==="competitions")afficherCompetitions();
-}
+  const bouton=btn||document.querySelector('.nav button[data-page="'+id+'"]');
+  if(bouton) bouton.classList.add("active");
 
-async function chargerMatchs(){
-const zone=document.getElementById("liste-matchs");
-zone.innerHTML="Chargement des matchs...";
-
-try{
-const r=await fetch(API_URL+"/api/fixtures/today");
-if(!r.ok)throw new Error("Erreur serveur");
-
-const data=await r.json();
-matchs=data.response||data.fixtures||data.matches||[];
-afficherMatchs(matchs,zone);
-
-}catch(e){
-zone.innerHTML='<div class="card">Impossible de charger les matchs. Vérifie ta connexion et réessaie.</div>';
-}
+  if(id==="favoris")afficherFavoris();
+  if(id==="historique")afficherHistorique();
+  if(id==="competitions")afficherCompetitions();
+  window.scrollTo(0,0);
 }
 
 function infosMatch(m){
-const f=m.fixture||{};
-const t=m.teams||{};
-const c=m.competition||m.league||{};
+  const f=m.fixture||{};
+  const t=m.teams||{};
+  const c=m.competition||m.league||{};
+  return {
+    id:f.id||m.id,
+    domicile:t.home?.name||m.homeTeam||m.home||"Équipe domicile",
+    exterieur:t.away?.name||m.awayTeam||m.away||"Équipe extérieur",
+    ligue:c.name||m.leagueName||"Autre compétition",
+    heure:f.date||m.date||"",
+    statut:f.status?.short||m.status?.type?.state||m.status||""
+  };
+}
 
-return{
-id:f.id||m.id,
-domicile:t.home?.name||m.homeTeam||m.home||"Équipe domicile",
-exterieur:t.away?.name||m.awayTeam||m.away||"Équipe extérieur",
-ligue:c.name||m.leagueName||"Autre compétition",
-heure:f.date||m.date||""
-};
+function actualiserTableau(){
+  const live=matchs.filter(m=>{
+    const s=String(infosMatch(m).statut).toUpperCase();
+    return ["1H","HT","2H","ET","P","LIVE","IN"].includes(s);
+  }).length;
+
+  const finis=matchs.filter(m=>{
+    const s=String(infosMatch(m).statut).toUpperCase();
+    return ["FT","AET","PEN","FINISHED","POST"].includes(s);
+  }).length;
+
+  document.getElementById("stat-matchs").textContent=matchs.length;
+  document.getElementById("stat-live").textContent=live;
+  document.getElementById("stat-finis").textContent=finis;
+  document.getElementById("stat-favoris").textContent=favoris.length;
+}
+
+async function chargerMatchs(){
+  const zone=document.getElementById("liste-matchs");
+  zone.innerHTML='<div class="card">Chargement des matchs...</div>';
+
+  try{
+    const r=await fetch(API_URL+"/api/fixtures/today");
+    if(!r.ok)throw new Error("Erreur serveur");
+
+    const data=await r.json();
+    matchs=data.response||data.fixtures||data.matches||[];
+
+    afficherMatchs(matchs,zone);
+    actualiserTableau();
+  }catch(e){
+    zone.innerHTML='<div class="card">Impossible de charger les matchs. Vérifie ta connexion et réessaie.</div>';
+  }
 }
 
 function afficherMatchs(liste,zone){
-if(!liste.length){
-zone.innerHTML='<div class="card">Aucun match disponible pour le moment.</div>';
-return;
-}
+  if(!liste.length){
+    zone.innerHTML='<div class="card empty">Aucun match disponible pour le moment.</div>';
+    return;
+  }
 
-zone.innerHTML=liste.map(m=>{
-const x=infosMatch(m);
-
-return `<div class="card">
-<div class="small">${echapper(x.ligue)}</div>
-<div class="match">
-<strong>${echapper(x.domicile)}</strong>
-<span>VS</span>
-<strong>${echapper(x.exterieur)}</strong>
-</div>
-<p class="small">${x.heure?new Date(x.heure).toLocaleString("fr-FR"):"Horaire non disponible"}</p>
-<button onclick="chargerPronostic('${x.id}')">Voir le pronostic</button>
-<button class="btn-yellow" onclick="basculerFavori('${x.id}')">☆ Favori</button>
-</div>`;
-}).join("");
+  zone.innerHTML=liste.map(m=>{
+    const x=infosMatch(m);
+    return `<div class="card">
+      <div class="small">🏆 ${echapper(x.ligue)}</div>
+      <div class="match">
+        <strong>${echapper(x.domicile)}</strong>
+        <span>VS</span>
+        <strong>${echapper(x.exterieur)}</strong>
+      </div>
+      <p class="small">${x.heure?new Date(x.heure).toLocaleString("fr-FR"):"Horaire non disponible"}</p>
+      <button onclick="chargerPronostic('${x.id}')">Voir le pronostic</button>
+      <button class="btn-yellow" onclick="basculerFavori('${x.id}')">☆ Favori</button>
+    </div>`;
+  }).join("");
 }
 
 async function chargerPronostic(id){
-ouvrirPage("pronostics");
-const zone=document.getElementById("detail-pronostic");
-zone.innerHTML="Analyse du match en cours...";
+  ouvrirPage("pronostics");
+  const zone=document.getElementById("detail-pronostic");
+  zone.innerHTML="Analyse du match en cours...";
 
-try{
-const r=await fetch(API_URL+"/api/predictions/"+encodeURIComponent(id));
-if(!r.ok)throw new Error("Pronostic indisponible");
+  try{
+    const r=await fetch(API_URL+"/api/predictions/"+encodeURIComponent(id));
+    if(!r.ok)throw new Error("Pronostic indisponible");
 
-const d=await r.json();
-const p=d.prediction||d;
-afficherPronostic(p,id);
+    const d=await r.json();
+    const p=d.prediction||d;
 
-historique.unshift({
-id:id,
-date:new Date().toISOString(),
-prediction:p
-});
+    afficherPronostic(p,id);
 
-historique=historique.slice(0,50);
-localStorage.setItem("pps_historique",JSON.stringify(historique));
+    historique.unshift({
+      id:id,
+      date:new Date().toISOString(),
+      prediction:p
+    });
 
-}catch(e){
-zone.innerHTML='<div class="card">Pronostic indisponible pour ce match. Réessaie plus tard.</div>';
-}
+    historique=historique.slice(0,50);
+    localStorage.setItem("pps_historique",JSON.stringify(historique));
+  }catch(e){
+    zone.innerHTML='<div class="card">Pronostic indisponible pour ce match. Réessaie plus tard.</div>';
+  }
 }
 
 function afficherPronostic(p,id){
-const zone=document.getElementById("detail-pronostic");
+  const zone=document.getElementById("detail-pronostic");
+  const home=p.home||p.teams?.home?.name||"Domicile";
+  const away=p.away||p.teams?.away?.name||"Extérieur";
+  const ph=p.homeWin??p.percent?.home??0;
+  const pd=p.draw??p.percent?.draw??0;
+  const pa=p.awayWin??p.percent?.away??0;
+  const score=p.exactScore||p.score||"Non disponible";
+  const btts=p.btts||p.bothTeamsToScore||{};
+  const over=p.over25??p.over25Goals??"—";
+  const under=p.under25??p.under25Goals??"—";
 
-const home=p.home||p.teams?.home?.name||"Domicile";
-const away=p.away||p.teams?.away?.name||"Extérieur";
-
-const ph=p.homeWin??p.percent?.home??0;
-const pd=p.draw??p.percent?.draw??0;
-const pa=p.awayWin??p.percent?.away??0;
-
-const score=p.exactScore||p.score||"Non disponible";
-const btts=p.btts||p.bothTeamsToScore||{};
-const over=p.over25??p.over25Goals??"—";
-const under=p.under25??p.under25Goals??"—";
-
-zone.innerHTML=`<div class="card">
-<div class="tag">ANALYSE INDICATIVE</div>
-<h3>${echapper(home)} - ${echapper(away)}</h3>
-
-<div class="prob">
-<div>1<b>${ph}%</b></div>
-<div>N<b>${pd}%</b></div>
-<div>2<b>${pa}%</b></div>
-</div>
-
-<p>🎯 Score exact estimé : <strong>${echapper(String(score))}</strong></p>
-<p>⚽ Plus de 2,5 buts : <strong>${echapper(String(over))}</strong></p>
-<p>⚽ Moins de 2,5 buts : <strong>${echapper(String(under))}</strong></p>
-<p>Les deux équipes marquent : <strong>${echapper(String(btts.yes??btts??"Non disponible"))}</strong></p>
-
-<p class="small">Ces chiffres sont des estimations et ne garantissent pas le résultat du match.</p>
-<button class="btn-yellow" onclick="basculerFavori('${id}')">☆ Ajouter aux favoris</button>
-</div>`;
+  zone.innerHTML=`<div class="card">
+    <div class="tag">ANALYSE INDICATIVE</div>
+    <h3>${echapper(home)} - ${echapper(away)}</h3>
+    <div class="prob">
+      <div>1<b>${ph}%</b></div>
+      <div>N<b>${pd}%</b></div>
+      <div>2<b>${pa}%</b></div>
+    </div>
+    <p>🎯 Score exact estimé : <strong>${echapper(String(score))}</strong></p>
+    <p>⚽ Plus de 2,5 buts : <strong>${echapper(String(over))}</strong></p>
+    <p>⚽ Moins de 2,5 buts : <strong>${echapper(String(under))}</strong></p>
+    <p>Les deux équipes marquent : <strong>${echapper(String(btts.yes??btts??"Non disponible"))}</strong></p>
+    <p class="small">Ces chiffres sont des estimations et ne garantissent pas le résultat du match.</p>
+    <button class="btn-yellow" onclick="basculerFavori('${id}')">☆ Ajouter aux favoris</button>
+  </div>`;
 }
 
 function basculerFavori(id){
-id=String(id);
+  id=String(id);
 
-if(favoris.includes(id)){
-favoris=favoris.filter(x=>x!==id);
-}else{
-favoris.push(id);
-}
+  if(favoris.includes(id)){
+    favoris=favoris.filter(x=>x!==id);
+  }else{
+    favoris.push(id);
+  }
 
-localStorage.setItem("pps_favoris",JSON.stringify(favoris));
-afficherFavoris();
+  localStorage.setItem("pps_favoris",JSON.stringify(favoris));
+  actualiserTableau();
+  afficherFavoris();
 }
 
 function afficherFavoris(){
-const zone=document.getElementById("liste-favoris");
-const liste=matchs.filter(m=>favoris.includes(String(infosMatch(m).id)));
+  const zone=document.getElementById("liste-favoris");
+  const liste=matchs.filter(m=>favoris.includes(String(infosMatch(m).id)));
 
-if(!liste.length){
-zone.innerHTML='<div class="card">Aucun match favori pour le moment.</div>';
-return;
-}
+  if(!liste.length){
+    zone.innerHTML='<div class="card empty">Aucun match favori pour le moment.</div>';
+    return;
+  }
 
-afficherMatchs(liste,zone);
+  afficherMatchs(liste,zone);
 }
 
 function afficherHistorique(){
-const zone=document.getElementById("liste-historique");
+  const zone=document.getElementById("liste-historique");
 
-if(!historique.length){
-zone.innerHTML='<div class="card">Aucun pronostic consulté.</div>';
-return;
-}
+  if(!historique.length){
+    zone.innerHTML='<div class="card empty">Aucun pronostic consulté.</div>';
+    return;
+  }
 
-zone.innerHTML=historique.map(h=>`
-<div class="card">
-<p>Pronostic consulté</p>
-<span class="small">${new Date(h.date).toLocaleString("fr-FR")}</span>
-<p>Match ID : ${echapper(String(h.id))}</p>
-<button onclick="chargerPronostic('${h.id}')">Revoir</button>
-</div>
-`).join("");
+  zone.innerHTML=historique.map(h=>`<div class="card">
+    <p>Pronostic consulté</p>
+    <span class="small">${new Date(h.date).toLocaleString("fr-FR")}</span>
+    <p>Match ID : ${echapper(String(h.id))}</p>
+    <button onclick="chargerPronostic('${h.id}')">Revoir</button>
+  </div>`).join("");
 }
 
 function effacerHistorique(){
-if(confirm("Effacer tout l'historique ?")){
-historique=[];
-localStorage.removeItem("pps_historique");
-afficherHistorique();
-}
+  if(confirm("Effacer tout l'historique ?")){
+    historique=[];
+    localStorage.removeItem("pps_historique");
+    afficherHistorique();
+  }
 }
 
 function afficherCompetitions(){
-const zone=document.getElementById("liste-competitions");
-const noms=[...new Set(matchs.map(m=>infosMatch(m).ligue))].filter(Boolean);
+  const zone=document.getElementById("liste-competitions");
+  const noms=[...new Set(matchs.map(m=>infosMatch(m).ligue))].filter(Boolean);
 
-if(!noms.length){
-zone.innerHTML='<div class="card">Aucune compétition chargée. Actualise les matchs d’abord.</div>';
-return;
-}
+  if(!noms.length){
+    zone.innerHTML='<div class="card">Aucune compétition chargée. Actualise les matchs d’abord.</div>';
+    return;
+  }
 
-zone.innerHTML=noms.map(n=>`
-<div class="card">
-<button class="btn-dark" style="width:100%;text-align:left" onclick="afficherMatchsCompetition('${echapperAttribut(n)}')">
-🏆 ${echapper(n)}　›
-</button>
-</div>
-`).join("");
+  zone.innerHTML=noms.map(n=>`<div class="card">
+    <button class="btn-dark" style="width:100%;text-align:left"
+      onclick="afficherMatchsCompetition('${echapperAttribut(n)}')">
+      🏆 ${echapper(n)}　›
+    </button>
+  </div>`).join("");
 }
 
 function afficherMatchsCompetition(nom){
-ouvrirPage("matchs-competition");
-document.getElementById("titre-competition").textContent="🏆 "+nom;
+  ouvrirPage("matchs-competition");
+  document.getElementById("titre-competition").textContent="🏆 "+nom;
 
-const liste=matchs.filter(m=>infosMatch(m).ligue===nom);
-afficherMatchs(liste,document.getElementById("liste-matchs-competition"));
+  const liste=matchs.filter(m=>infosMatch(m).ligue===nom);
+  afficherMatchs(liste,document.getElementById("liste-matchs-competition"));
 }
 
 function echapper(s){
-return String(s).replace(/[&<>"']/g,c=>({
-"&":"&amp;",
-"<":"&lt;",
-">":"&gt;",
-'"':"&quot;",
-"'":"&#39;"
-}[c]));
+  return String(s).replace(/[&<>"']/g,c=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[c]));
 }
 
 function echapperAttribut(s){
-return echapper(s).replace(/`/g,"&#96;");
+  return echapper(s).replace(/`/g,"&#96;");
 }
 
+actualiserTableau();
 chargerMatchs();
 </script>
 
