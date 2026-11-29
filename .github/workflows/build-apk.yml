@@ -30,14 +30,13 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Installer Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          accept-android-sdk-licenses: true
-          log-accepted-android-sdk-licenses: false
+      - name: Accepter les licences Android
+        run: |
+          yes | sdkmanager --sdk_root="${ANDROID_HOME}" --licenses || true
 
       - name: Installer les composants Android
-        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+        run: |
+          sdkmanager --sdk_root="${ANDROID_HOME}" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Préparer le projet Android
         run: |
