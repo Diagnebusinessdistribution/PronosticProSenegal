@@ -8,7 +8,7 @@ on:
       - main
     paths:
       - 'index.html'
-      - 'logo.png'
+      - 'file_0000000089048243b3175abea431180d.png'
       - '.github/workflows/build-apk.yml'
 
 jobs:
@@ -61,10 +61,12 @@ jobs:
           mkdir -p app/src/main/assets
           mkdir -p app/src/main/java/com/pronosticprosenegal/app
 
-          test -f logo.png || (echo "ERREUR : logo.png introuvable à la racine du dépôt" && exit 1)
+          LOGO_FILE="file_0000000089048243b3175abea431180d.png"
+
+          test -f "$LOGO_FILE" || (echo "ERREUR : image du logo introuvable" && exit 1)
 
           cp index.html app/src/main/assets/index.html
-          cp logo.png app/src/main/assets/logo.png
+          cp "$LOGO_FILE" app/src/main/assets/logo.png
 
           cat > settings.gradle <<'EOF'
           pluginManagement {
@@ -161,16 +163,15 @@ jobs:
         run: |
           python3 -m pip install pillow
           python3 - <<'PY'
-          from PIL import Image, ImageOps
+          from PIL import Image
           import os
 
-          source = Image.open("logo.png").convert("RGBA")
-          canvas_size = 512
-          background = Image.new("RGBA", (canvas_size, canvas_size), "#101522")
+          source = Image.open("app/src/main/assets/logo.png").convert("RGBA")
+          background = Image.new("RGBA", (512, 512), "#101522")
 
           source.thumbnail((440, 440), Image.Resampling.LANCZOS)
-          x = (canvas_size - source.width) // 2
-          y = (canvas_size - source.height) // 2
+          x = (512 - source.width) // 2
+          y = (512 - source.height) // 2
           background.alpha_composite(source, (x, y))
 
           sizes = {
