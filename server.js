@@ -29,6 +29,7 @@ const fixtureCache = new Map();
 
 const HISTORY_TTL = 30 * 60 * 1000;
 const FIXTURE_TTL = 60 * 1000;
+const HISTORY_DAYS = 45;
 
 // =====================================
 // DATES
@@ -44,8 +45,11 @@ function dakarDate() {
 }
 
 function dateOffset(days) {
-  const date = new Date();
+  const parts = dakarDate().split("-").map(Number);
+  const date = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+
   date.setUTCDate(date.getUTCDate() - days);
+
   return date.toISOString().slice(0, 10);
 }
 
@@ -59,7 +63,7 @@ function espnDate(date) {
 
 async function espnRequest(league, date) {
   const url =
-    `${ESPN_BASE}/${league}/scoreboard?dates=${espnDate(date)}`;
+    `${ESPN_BASE}/${league}/scoreboard?dates=${espnDate(date)}&limit=100`;
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 12000);
@@ -104,7 +108,10 @@ function parseScore(value) {
   }
 
   const number = Number(value);
-  return Number.isFinite(number) ? number : null;
+
+  return Number.isFinite(number) && number >= 0
+    ? number
+    : null;
 }
 
 function matchStatus(event) {
@@ -181,7 +188,6 @@ function normalizeEvent(event, league) {
       name: league.name
     },
 
-    // Formats compatibles avec différents affichages
     home: {
       ...homeTeam,
       score: homeScore
@@ -215,7 +221,9 @@ function normalizeEvent(event, league) {
     venue: competition?.venue?.fullName || "",
 
     result:
-      status === "finished"
+      status === "finished" &&
+      homeScore !== null &&
+      awayScore !== null
         ? `${homeScore}-${awayScore}`
         : null
   };
@@ -275,7 +283,7 @@ async function getRecentFixtures(days = 7) {
   const dates = [];
 
   for (let i = 0; i < days; i++) {
-    dates.push(i === 0 ? dakarDate() : dateOffset(i));
+    dates.push(dateOffset(i));
   }
 
   const allMatches = [];
@@ -306,46 +314,56 @@ async function getRecentFixtures(days = 7) {
 async function findFixture(id) {
   const today = await getFixturesForDate(dakarDate());
 
-  let match = today.find(item => item.id === String(id));
+  let match = today.find(
+    item => item.id === String(id)
+  );
 
   if (match) return match;
 
   const recent = await getRecentFixtures(7);
 
-  match = recent.find(item => item.id === String(id));
+  match = recent.find(
+    item => item.id === String(id)
+  );
 
   return match || null;
 }
 
 // =====================================
-// HISTORIQUE DES 21 DERNIERS JOURS
+// HISTORIQUE DES 45 DERNIERS JOURS
 // =====================================
 
 async function getLeagueHistory(leagueCode) {
   const cached = historyCache.get(leagueCode);
 
-  if (cached && Date.now() - cached.time < HISTORY_TTL) {
+  if (
+    cached &&
+    Date.now() - cached.time < HISTORY_TTL
+  ) {
     return cached.matches;
   }
 
   const dates = [];
 
-  for (let i = 1; i <= 21; i++) {
+  for (let i = 1; i <= HISTORY_DAYS; i++) {
     dates.push(dateOffset(i));
   }
 
   const allMatches = [];
   const seen = new Set();
 
-  for (let i = 0; i < dates.length; i += 5) {
-    const batch = dates.slice(i, i + 5);
+  // Requêtes par groupes pour éviter de surcharger ESPN.
+  for (let i = 0; i < dates.length; i += 7) {
+    const batch = dates.slice(i, i + 7);
 
     const results = await Promise.allSettled(
       batch.map(date => espnRequest(leagueCode, date))
     );
 
     for (const result of results) {
-      if (result.status !== "fulfilled") continue;
+      if (result.status !== "fulfilled") {
+        continue;
+      }
 
       const data = result.value;
 
@@ -354,6 +372,10 @@ async function getLeagueHistory(leagueCode) {
 
         if (seen.has(eventId)) continue;
         seen.add(eventId);
+
+        if (matchStatus(event) !== "finished") {
+          continue;
+        }
 
         const competition = event.competitions?.[0];
         const competitors = competition?.competitors || [];
@@ -368,23 +390,39 @@ async function getLeagueHistory(leagueCode) {
 
         if (!home || !away) continue;
 
-        if (matchStatus(event) !== "finished") continue;
-
         const homeGoals = parseScore(home.score);
         const awayGoals = parseScore(away.score);
 
-        if (homeGoals === null || awayGoals === null) continue;
+        if (
+          homeGoals === null ||
+          awayGoals === null
+        ) {
+          continue;
+        }
+
+        const homeId = String(home.team?.id || "");
+        const awayId = String(away.team?.id || "");
+
+        if (!homeId || !awayId) continue;
 
         allMatches.push({
           id: eventId,
           date: event.date,
 
-          homeId: String(home.team?.id || ""),
-          homeName: home.team?.displayName || home.team?.name || "",
+          homeId,
+          homeName:
+            home.team?.displayName ||
+            home.team?.name ||
+            "",
+
           homeGoals,
 
-          awayId: String(away.team?.id || ""),
-          awayName: away.team?.displayName || away.team?.name || "",
+          awayId,
+          awayName:
+            away.team?.displayName ||
+            away.team?.name ||
+            "",
+
           awayGoals
         });
       }
@@ -401,7 +439,7 @@ async function getLeagueHistory(leagueCode) {
   });
 
   console.log(
-    `Historique ${leagueCode} : ${allMatches.length} résultats`
+    `Historique ${leagueCode} : ${allMatches.length} résultats sur ${HISTORY_DAYS} jours`
   );
 
   return allMatches;
@@ -412,6 +450,8 @@ async function getLeagueHistory(leagueCode) {
 // =====================================
 
 function getTeamRecentMatches(history, teamId) {
+  if (!teamId) return [];
+
   return history
     .filter(match =>
       match.homeId === String(teamId) ||
@@ -424,17 +464,6 @@ function getTeamRecentMatches(history, teamId) {
 }
 
 function teamAverage(matches, teamId) {
-  if (!matches.length) {
-    return {
-      played: 0,
-      scored: 0,
-      conceded: 0,
-      wins: 0,
-      draws: 0,
-      losses: 0
-    };
-  }
-
   let scored = 0;
   let conceded = 0;
   let wins = 0;
@@ -442,7 +471,8 @@ function teamAverage(matches, teamId) {
   let losses = 0;
 
   for (const match of matches) {
-    const isHome = match.homeId === String(teamId);
+    const isHome =
+      match.homeId === String(teamId);
 
     const goalsFor = isHome
       ? match.homeGoals
@@ -455,15 +485,21 @@ function teamAverage(matches, teamId) {
     scored += goalsFor;
     conceded += goalsAgainst;
 
-    if (goalsFor > goalsAgainst) wins++;
-    else if (goalsFor === goalsAgainst) draws++;
-    else losses++;
+    if (goalsFor > goalsAgainst) {
+      wins++;
+    } else if (goalsFor === goalsAgainst) {
+      draws++;
+    } else {
+      losses++;
+    }
   }
 
+  const played = matches.length;
+
   return {
-    played: matches.length,
-    scored: scored / matches.length,
-    conceded: conceded / matches.length,
+    played,
+    scored: played ? scored / played : 0,
+    conceded: played ? conceded / played : 0,
     wins,
     draws,
     losses
@@ -475,68 +511,129 @@ function teamAverage(matches, teamId) {
 // =====================================
 
 function clampLambda(value) {
-  return Math.max(0.15, Math.min(4.0, value));
+  return Math.max(
+    0.15,
+    Math.min(4.5, value)
+  );
 }
 
-function calculateExpectedGoals(history, homeId, awayId) {
-  const homeMatches = getTeamRecentMatches(history, homeId);
-  const awayMatches = getTeamRecentMatches(history, awayId);
+// Réduit l'influence des petits échantillons.
+function smoothFactor(value, baseline, played) {
+  if (!played || baseline <= 0) {
+    return 1;
+  }
 
-  const homeStats = teamAverage(homeMatches, homeId);
-  const awayStats = teamAverage(awayMatches, awayId);
+  const weight = played / (played + 3);
+  const ratio = value / baseline;
 
-  const homeGoals = history.reduce(
+  return 1 + (ratio - 1) * weight;
+}
+
+function calculateExpectedGoals(
+  history,
+  homeId,
+  awayId
+) {
+  const homeMatches = getTeamRecentMatches(
+    history,
+    homeId
+  );
+
+  const awayMatches = getTeamRecentMatches(
+    history,
+    awayId
+  );
+
+  const homeStats = teamAverage(
+    homeMatches,
+    homeId
+  );
+
+  const awayStats = teamAverage(
+    awayMatches,
+    awayId
+  );
+
+  const totalHomeGoals = history.reduce(
     (sum, match) => sum + match.homeGoals,
     0
   );
 
-  const awayGoals = history.reduce(
+  const totalAwayGoals = history.reduce(
     (sum, match) => sum + match.awayGoals,
     0
   );
 
   const count = history.length;
 
-  const leagueHome = count ? homeGoals / count : 1.45;
-  const leagueAway = count ? awayGoals / count : 1.15;
+  // Moyennes réelles du championnat.
+  const leagueHome = count
+    ? totalHomeGoals / count
+    : 1.45;
 
-  let homeLambda;
-  let awayLambda;
+  const leagueAway = count
+    ? totalAwayGoals / count
+    : 1.15;
 
-  if (homeMatches.length && awayMatches.length) {
-    const homeAttack = homeStats.scored / (leagueHome || 1.45);
-    const awayDefense = awayStats.conceded / (leagueHome || 1.45);
+  // Facteurs propres à chaque équipe.
+  const homeAttack = smoothFactor(
+    homeStats.scored,
+    leagueHome,
+    homeStats.played
+  );
 
-    const awayAttack = awayStats.scored / (leagueAway || 1.15);
-    const homeDefense = homeStats.conceded / (leagueAway || 1.15);
+  const homeDefense = smoothFactor(
+    homeStats.conceded,
+    leagueAway,
+    homeStats.played
+  );
 
-    homeLambda =
-      (leagueHome || 1.45) *
-      (homeAttack * 0.55 + 0.45) *
-      (awayDefense * 0.55 + 0.45);
+  const awayAttack = smoothFactor(
+    awayStats.scored,
+    leagueAway,
+    awayStats.played
+  );
 
-    awayLambda =
-      (leagueAway || 1.15) *
-      (awayAttack * 0.55 + 0.45) *
-      (homeDefense * 0.55 + 0.45);
-  } else {
-    homeLambda = leagueHome || 1.45;
-    awayLambda = leagueAway || 1.15;
-  }
+  const awayDefense = smoothFactor(
+    awayStats.conceded,
+    leagueHome,
+    awayStats.played
+  );
+
+  let homeLambda =
+    leagueHome *
+    homeAttack *
+    awayDefense;
+
+  let awayLambda =
+    leagueAway *
+    awayAttack *
+    homeDefense;
+
+  homeLambda = clampLambda(homeLambda);
+  awayLambda = clampLambda(awayLambda);
 
   return {
-    home: clampLambda(homeLambda),
-    away: clampLambda(awayLambda),
+    home: homeLambda,
+    away: awayLambda,
+
     homeMatches,
     awayMatches,
+
     homeStats,
     awayStats,
-    historyMatches: count
+
+    historyMatches: count,
+
+    leagueAverage: {
+      home: Math.round(leagueHome * 100) / 100,
+      away: Math.round(leagueAway * 100) / 100
+    }
   };
 }
 
 // =====================================
-// PROBABILITÉS DE POISSON
+// POISSON
 // =====================================
 
 function factorial(n) {
@@ -565,15 +662,20 @@ function percent(value) {
 // PRONOSTIC INDIVIDUEL
 // =====================================
 
-function calculatePrediction(homeLambda, awayLambda) {
-  const maxGoals = 8;
+function calculatePrediction(
+  homeLambda,
+  awayLambda
+) {
+  const maxGoals = 10;
 
   let homeWin = 0;
   let draw = 0;
   let awayWin = 0;
+
   let over15 = 0;
   let under25 = 0;
   let over25 = 0;
+
   let bttsYes = 0;
   let total = 0;
 
@@ -587,15 +689,29 @@ function calculatePrediction(homeLambda, awayLambda) {
 
       total += probability;
 
-      if (home > away) homeWin += probability;
-      else if (home === away) draw += probability;
-      else awayWin += probability;
+      if (home > away) {
+        homeWin += probability;
+      } else if (home === away) {
+        draw += probability;
+      } else {
+        awayWin += probability;
+      }
 
-      if (home + away >= 2) over15 += probability;
-      if (home + away <= 2) under25 += probability;
-      if (home + away >= 3) over25 += probability;
+      if (home + away >= 2) {
+        over15 += probability;
+      }
 
-      if (home > 0 && away > 0) bttsYes += probability;
+      if (home + away <= 2) {
+        under25 += probability;
+      }
+
+      if (home + away >= 3) {
+        over25 += probability;
+      }
+
+      if (home > 0 && away > 0) {
+        bttsYes += probability;
+      }
 
       scores.push({
         score: `${home}-${away}`,
@@ -604,22 +720,31 @@ function calculatePrediction(homeLambda, awayLambda) {
     }
   }
 
-  const normalize = value => total ? value / total : 0;
+  const normalize = value =>
+    total > 0 ? value / total : 0;
 
   homeWin = normalize(homeWin);
   draw = normalize(draw);
   awayWin = normalize(awayWin);
+
   over15 = normalize(over15);
   under25 = normalize(under25);
   over25 = normalize(over25);
+
   bttsYes = normalize(bttsYes);
 
-  scores.sort((a, b) => b.probability - a.probability);
+  scores.sort(
+    (a, b) => b.probability - a.probability
+  );
 
-  const topScores = scores.slice(0, 5).map(item => ({
-    score: item.score,
-    probability: percent(normalize(item.probability))
-  }));
+  const topScores = scores
+    .slice(0, 5)
+    .map(item => ({
+      score: item.score,
+      probability: percent(
+        normalize(item.probability)
+      )
+    }));
 
   const winner =
     homeWin >= draw && homeWin >= awayWin
@@ -637,13 +762,14 @@ function calculatePrediction(homeLambda, awayLambda) {
       awayWin: percent(awayWin)
     },
 
-    // Champs simples pour compatibilité frontend
     homeWin: percent(homeWin),
     draw: percent(draw),
     awayWin: percent(awayWin),
 
-    exactScore: topScores[0]?.score || "1-1",
-    exactScoreProbability: topScores[0]?.probability || 0,
+    exactScore: topScores[0]?.score || null,
+
+    exactScoreProbability:
+      topScores[0]?.probability || 0,
 
     goals: {
       over15: percent(over15),
@@ -715,7 +841,10 @@ app.get("/api/fixtures/today", async (req, res) => {
 app.get("/api/fixtures/live", async (req, res) => {
   try {
     const matches = await getFixturesForDate(dakarDate());
-    const live = matches.filter(m => m.status === "live");
+
+    const live = matches.filter(
+      match => match.status === "live"
+    );
 
     res.json({
       success: true,
@@ -741,8 +870,10 @@ app.get("/api/fixtures/finished", async (req, res) => {
     const matches = await getRecentFixtures(7);
 
     const finished = matches
-      .filter(m => m.status === "finished")
-      .sort((a, b) => new Date(b.date) - new Date(a.date));
+      .filter(match => match.status === "finished")
+      .sort(
+        (a, b) => new Date(b.date) - new Date(a.date)
+      );
 
     res.json({
       success: true,
@@ -767,9 +898,12 @@ app.get("/api/fixtures/missing-results", async (req, res) => {
   try {
     const matches = await getRecentFixtures(7);
 
-    const missing = matches.filter(m =>
-      m.status === "finished" &&
-      (m.homeScore === null || m.awayScore === null)
+    const missing = matches.filter(match =>
+      match.status === "finished" &&
+      (
+        match.homeScore === null ||
+        match.awayScore === null
+      )
     );
 
     res.json({
@@ -831,7 +965,17 @@ app.get("/api/predictions/:id", async (req, res) => {
       });
     }
 
-    const history = await getLeagueHistory(fixture.league.id);
+    if (!fixture.home.id || !fixture.away.id) {
+      return res.status(422).json({
+        success: false,
+        fixtureId: fixture.id,
+        error: "Identifiants des équipes indisponibles"
+      });
+    }
+
+    const history = await getLeagueHistory(
+      fixture.league.id
+    );
 
     const expected = calculateExpectedGoals(
       history,
@@ -852,6 +996,8 @@ app.get("/api/predictions/:id", async (req, res) => {
       away: expected.awayStats
     };
 
+    prediction.leagueAverage = expected.leagueAverage;
+
     let reliability;
 
     if (
@@ -861,18 +1007,28 @@ app.get("/api/predictions/:id", async (req, res) => {
       reliability =
         "Analyse basée sur les résultats récents des deux équipes.";
     } else if (
+      expected.homeMatches.length > 0 &&
+      expected.awayMatches.length > 0
+    ) {
+      reliability =
+        "Historique partiel des deux équipes : prudence recommandée.";
+    } else if (
       expected.homeMatches.length > 0 ||
       expected.awayMatches.length > 0
     ) {
       reliability =
-        "Historique partiel : pronostic à interpréter avec prudence.";
+        "Historique disponible pour une seule équipe : estimation moins fiable.";
+    } else if (expected.historyMatches > 0) {
+      reliability =
+        "Moyennes du championnat utilisées : forme récente des équipes indisponible.";
     } else {
       reliability =
-        "Historique indisponible : estimation basée sur les moyennes du championnat.";
+        "Historique ESPN indisponible : estimation générale, fiabilité faible.";
     }
 
     res.json({
       success: true,
+
       fixtureId: fixture.id,
 
       teams: {
@@ -888,7 +1044,10 @@ app.get("/api/predictions/:id", async (req, res) => {
       generatedAt: new Date().toISOString()
     });
   } catch (error) {
-    console.error("Erreur pronostic :", error);
+    console.error(
+      "Erreur pronostic :",
+      error
+    );
 
     res.status(500).json({
       success: false,
@@ -904,6 +1063,7 @@ app.get("/api/predictions/:id", async (req, res) => {
 app.get("/api/standings", async (req, res) => {
   try {
     const league = req.query.league || "eng.1";
+
     const standings = await espnStandings(league);
 
     res.json({
