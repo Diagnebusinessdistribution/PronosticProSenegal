@@ -1,7 +1,9 @@
 
-const express = require("express");
-const cors = require("cors");
-require("dotenv").config();
+import express from "express";
+import cors from "cors";
+import dotenv from "dotenv";
+
+dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 10000;
@@ -352,7 +354,6 @@ async function getLeagueHistory(leagueCode) {
   const allMatches = [];
   const seen = new Set();
 
-  // Requêtes par groupes pour éviter de surcharger ESPN.
   for (let i = 0; i < dates.length; i += 7) {
     const batch = dates.slice(i, i + 7);
 
@@ -361,9 +362,7 @@ async function getLeagueHistory(leagueCode) {
     );
 
     for (const result of results) {
-      if (result.status !== "fulfilled") {
-        continue;
-      }
+      if (result.status !== "fulfilled") continue;
 
       const data = result.value;
 
@@ -373,9 +372,7 @@ async function getLeagueHistory(leagueCode) {
         if (seen.has(eventId)) continue;
         seen.add(eventId);
 
-        if (matchStatus(event) !== "finished") {
-          continue;
-        }
+        if (matchStatus(event) !== "finished") continue;
 
         const competition = event.competitions?.[0];
         const competitors = competition?.competitors || [];
@@ -485,13 +482,9 @@ function teamAverage(matches, teamId) {
     scored += goalsFor;
     conceded += goalsAgainst;
 
-    if (goalsFor > goalsAgainst) {
-      wins++;
-    } else if (goalsFor === goalsAgainst) {
-      draws++;
-    } else {
-      losses++;
-    }
+    if (goalsFor > goalsAgainst) wins++;
+    else if (goalsFor === goalsAgainst) draws++;
+    else losses++;
   }
 
   const played = matches.length;
@@ -511,13 +504,9 @@ function teamAverage(matches, teamId) {
 // =====================================
 
 function clampLambda(value) {
-  return Math.max(
-    0.15,
-    Math.min(4.5, value)
-  );
+  return Math.max(0.15, Math.min(4.5, value));
 }
 
-// Réduit l'influence des petits échantillons.
 function smoothFactor(value, baseline, played) {
   if (!played || baseline <= 0) {
     return 1;
@@ -566,7 +555,6 @@ function calculateExpectedGoals(
 
   const count = history.length;
 
-  // Moyennes réelles du championnat.
   const leagueHome = count
     ? totalHomeGoals / count
     : 1.45;
@@ -575,7 +563,6 @@ function calculateExpectedGoals(
     ? totalAwayGoals / count
     : 1.15;
 
-  // Facteurs propres à chaque équipe.
   const homeAttack = smoothFactor(
     homeStats.scored,
     leagueHome,
@@ -600,18 +587,13 @@ function calculateExpectedGoals(
     awayStats.played
   );
 
-  let homeLambda =
-    leagueHome *
-    homeAttack *
-    awayDefense;
+  const homeLambda = clampLambda(
+    leagueHome * homeAttack * awayDefense
+  );
 
-  let awayLambda =
-    leagueAway *
-    awayAttack *
-    homeDefense;
-
-  homeLambda = clampLambda(homeLambda);
-  awayLambda = clampLambda(awayLambda);
+  const awayLambda = clampLambda(
+    leagueAway * awayAttack * homeDefense
+  );
 
   return {
     home: homeLambda,
@@ -689,29 +671,15 @@ function calculatePrediction(
 
       total += probability;
 
-      if (home > away) {
-        homeWin += probability;
-      } else if (home === away) {
-        draw += probability;
-      } else {
-        awayWin += probability;
-      }
+      if (home > away) homeWin += probability;
+      else if (home === away) draw += probability;
+      else awayWin += probability;
 
-      if (home + away >= 2) {
-        over15 += probability;
-      }
+      if (home + away >= 2) over15 += probability;
+      if (home + away <= 2) under25 += probability;
+      if (home + away >= 3) over25 += probability;
 
-      if (home + away <= 2) {
-        under25 += probability;
-      }
-
-      if (home + away >= 3) {
-        over25 += probability;
-      }
-
-      if (home > 0 && away > 0) {
-        bttsYes += probability;
-      }
+      if (home > 0 && away > 0) bttsYes += probability;
 
       scores.push({
         score: `${home}-${away}`,
@@ -767,9 +735,7 @@ function calculatePrediction(
     awayWin: percent(awayWin),
 
     exactScore: topScores[0]?.score || null,
-
-    exactScoreProbability:
-      topScores[0]?.probability || 0,
+    exactScoreProbability: topScores[0]?.probability || 0,
 
     goals: {
       over15: percent(over15),
@@ -841,10 +807,7 @@ app.get("/api/fixtures/today", async (req, res) => {
 app.get("/api/fixtures/live", async (req, res) => {
   try {
     const matches = await getFixturesForDate(dakarDate());
-
-    const live = matches.filter(
-      match => match.status === "live"
-    );
+    const live = matches.filter(m => m.status === "live");
 
     res.json({
       success: true,
@@ -870,10 +833,8 @@ app.get("/api/fixtures/finished", async (req, res) => {
     const matches = await getRecentFixtures(7);
 
     const finished = matches
-      .filter(match => match.status === "finished")
-      .sort(
-        (a, b) => new Date(b.date) - new Date(a.date)
-      );
+      .filter(m => m.status === "finished")
+      .sort((a, b) => new Date(b.date) - new Date(a.date));
 
     res.json({
       success: true,
@@ -898,12 +859,9 @@ app.get("/api/fixtures/missing-results", async (req, res) => {
   try {
     const matches = await getRecentFixtures(7);
 
-    const missing = matches.filter(match =>
-      match.status === "finished" &&
-      (
-        match.homeScore === null ||
-        match.awayScore === null
-      )
+    const missing = matches.filter(m =>
+      m.status === "finished" &&
+      (m.homeScore === null || m.awayScore === null)
     );
 
     res.json({
@@ -1028,7 +986,6 @@ app.get("/api/predictions/:id", async (req, res) => {
 
     res.json({
       success: true,
-
       fixtureId: fixture.id,
 
       teams: {
@@ -1044,10 +1001,7 @@ app.get("/api/predictions/:id", async (req, res) => {
       generatedAt: new Date().toISOString()
     });
   } catch (error) {
-    console.error(
-      "Erreur pronostic :",
-      error
-    );
+    console.error("Erreur pronostic :", error);
 
     res.status(500).json({
       success: false,
@@ -1063,7 +1017,6 @@ app.get("/api/predictions/:id", async (req, res) => {
 app.get("/api/standings", async (req, res) => {
   try {
     const league = req.query.league || "eng.1";
-
     const standings = await espnStandings(league);
 
     res.json({
