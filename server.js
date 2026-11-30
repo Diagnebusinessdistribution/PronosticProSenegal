@@ -194,8 +194,7 @@ async function getFixturesForDate(date) {
   });
 
   return matches.sort(
-    (a, b) =>
-      new Date(a.fixture.date) - new Date(b.fixture.date)
+    (a, b) => new Date(a.fixture.date) - new Date(b.fixture.date)
   );
 }
 
@@ -341,7 +340,10 @@ app.get("/api/standings", async (req, res) => {
   }
 });
 
-// PRONOSTICS INDICATIFS
+// ==========================================
+// PRONOSTICS DYNAMIQUES
+// ==========================================
+
 function poisson(lambda, goals) {
   let p = Math.exp(-lambda);
 
@@ -356,6 +358,201 @@ function percent(value) {
   return Math.round(value * 1000) / 10;
 }
 
+// CACHE DE L'HISTORIQUE
+const historyCache = new Map();
+const HISTORY_CACHE_DURATION = 30 * 60 * 1000;
+
+// DATE ESPN
+function formatESPNDate(date) {
+  return date.toISOString().slice(0, 10).replaceAll("-", "");
+}
+
+// HISTORIQUE DES 45 DERNIERS JOURS
+async function getLeagueHistory(leagueCode) {
+  const cached = historyCache.get(leagueCode);
+
+  if (cached && Date.now() - cached.time < HISTORY_CACHE_DURATION) {
+    return cached.matches;
+  }
+
+  const end = new Date();
+  const start = new Date();
+  start.setDate(start.getDate() - 45);
+
+  const url =
+    `${ESPN}/${leagueCode}/scoreboard?dates=` +
+    `${formatESPNDate(start)}-${formatESPNDate(end)}`;
+
+  const response = await fetch(url, {
+    headers: {
+      "User-Agent": "PronosticProSenegal/1.0",
+      "Accept": "application/json"
+    },
+    signal: AbortSignal.timeout(20000)
+  });
+
+  if (!response.ok) {
+    throw new Error(`Historique ESPN indisponible (${leagueCode})`);
+  }
+
+  const data = await response.json();
+
+  const matches = (data.events || [])
+    .map(event => {
+      const competition = event.competitions?.[0];
+      const competitors = competition?.competitors || [];
+
+      const home = competitors.find(c => c.homeAway === "home");
+      const away = competitors.find(c => c.homeAway === "away");
+
+      if (!home || !away) return null;
+
+      const status = event.status?.type || {};
+
+      const completed =
+        status.completed === true ||
+        status.state === "post" ||
+        String(status.name || "").toLowerCase().includes("final");
+
+      if (!completed) return null;
+
+      const homeGoals = parseScore(home.score);
+      const awayGoals = parseScore(away.score);
+
+      if (homeGoals === null || awayGoals === null) {
+        return null;
+      }
+
+      return {
+        id: String(event.id),
+        date: event.date,
+
+        homeId: String(home.team?.id || ""),
+        homeName: home.team?.displayName || home.team?.name || "",
+        homeGoals,
+
+        awayId: String(away.team?.id || ""),
+        awayName: away.team?.displayName || away.team?.name || "",
+        awayGoals
+      };
+    })
+    .filter(Boolean);
+
+  historyCache.set(leagueCode, {
+    time: Date.now(),
+    matches
+  });
+
+  return matches;
+}
+
+// 5 DERNIERS MATCHS D'UNE ÉQUIPE
+function getTeamRecentMatches(history, teamId) {
+  return history
+    .filter(match =>
+      match.homeId === teamId || match.awayId === teamId
+    )
+    .sort((a, b) => new Date(b.date) - new Date(a.date))
+    .slice(0, 5)
+    .map(match => {
+      const isHome = match.homeId === teamId;
+
+      return {
+        scored: isHome ? match.homeGoals : match.awayGoals,
+        conceded: isHome ? match.awayGoals : match.homeGoals
+      };
+    });
+}
+
+// MOYENNE DES BUTS
+function teamAverage(recent, type, fallback) {
+  if (!recent.length) return fallback;
+
+  const total = recent.reduce(
+    (sum, match) => sum + match[type],
+    0
+  );
+
+  return total / recent.length;
+}
+
+// LIMITATION DES BUTS ATTENDUS
+function clampLambda(value) {
+  return Math.max(0.20, Math.min(3.80, value));
+}
+
+// CALCUL DES BUTS ATTENDUS
+function calculateExpectedGoals(history, match) {
+  const homeRecent = getTeamRecentMatches(
+    history,
+    match.teams.home.id
+  );
+
+  const awayRecent = getTeamRecentMatches(
+    history,
+    match.teams.away.id
+  );
+
+  let leagueHomeGoals = 1.45;
+  let leagueAwayGoals = 1.15;
+
+  if (history.length > 0) {
+    leagueHomeGoals =
+      history.reduce((sum, m) => sum + m.homeGoals, 0) /
+      history.length;
+
+    leagueAwayGoals =
+      history.reduce((sum, m) => sum + m.awayGoals, 0) /
+      history.length;
+  }
+
+  const homeScored = teamAverage(
+    homeRecent,
+    "scored",
+    leagueHomeGoals
+  );
+
+  const homeConceded = teamAverage(
+    homeRecent,
+    "conceded",
+    leagueAwayGoals
+  );
+
+  const awayScored = teamAverage(
+    awayRecent,
+    "scored",
+    leagueAwayGoals
+  );
+
+  const awayConceded = teamAverage(
+    awayRecent,
+    "conceded",
+    leagueHomeGoals
+  );
+
+  const homeLambda = clampLambda(
+    (homeScored * 0.45 +
+      awayConceded * 0.35 +
+      leagueHomeGoals * 0.20) *
+      1.05
+  );
+
+  const awayLambda = clampLambda(
+    (awayScored * 0.45 +
+      homeConceded * 0.35 +
+      leagueAwayGoals * 0.20) *
+      0.95
+  );
+
+  return {
+    homeLambda,
+    awayLambda,
+    homeMatches: homeRecent.length,
+    awayMatches: awayRecent.length
+  };
+}
+
+// PRONOSTIC D'UN MATCH
 app.get("/api/predictions/:id", async (req, res) => {
   try {
     const matches = await getFixturesForDate(dakarDate());
@@ -370,8 +567,21 @@ app.get("/api/predictions/:id", async (req, res) => {
       });
     }
 
-    const homeLambda = 1.45;
-    const awayLambda = 1.15;
+    let history = [];
+
+    try {
+      history = await getLeagueHistory(match.league.id);
+    } catch (historyError) {
+      console.error(
+        "Erreur historique :",
+        historyError.message
+      );
+    }
+
+    const expected = calculateExpectedGoals(history, match);
+
+    const homeLambda = expected.homeLambda;
+    const awayLambda = expected.awayLambda;
 
     let homeWin = 0;
     let draw = 0;
@@ -389,6 +599,7 @@ app.get("/api/predictions/:id", async (req, res) => {
 
     const scores = [];
 
+    // SCORES DE 0 À 6 BUTS
     for (let h = 0; h <= 6; h++) {
       for (let a = 0; a <= 6; a++) {
         const p =
@@ -459,6 +670,12 @@ app.get("/api/predictions/:id", async (req, res) => {
           away: awayLambda
         },
 
+        recentForm: {
+          homeMatches: expected.homeMatches,
+          awayMatches: expected.awayMatches,
+          historyMatches: history.length
+        },
+
         topScores: scores.slice(0, 5).map(s => ({
           score: s.score,
           probability: percent(s.probability)
@@ -466,11 +683,17 @@ app.get("/api/predictions/:id", async (req, res) => {
       },
 
       reliability:
-        "Estimation provisoire : statistiques récentes non intégrées."
+        history.length > 0
+          ? "Pronostic calculé avec les résultats récents ESPN. Ce calcul reste une estimation."
+          : "Historique indisponible : pronostic basé sur les moyennes du championnat."
     });
 
   } catch (error) {
-    res.status(502).json({ error: error.message });
+    console.error("Erreur pronostic :", error);
+
+    res.status(502).json({
+      error: error.message
+    });
   }
 });
 
