@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -108,12 +107,42 @@ padding:6px 2px;font-size:11px;font-weight:normal;line-height:1.4
 .prediction-box{background:var(--card2);padding:12px;border-radius:12px;margin-top:12px}
 .prediction-title{color:var(--yellow);font-weight:bold}
 .loading{text-align:center;padding:20px}
+
+/* VIP */
+.vip-hero{
+background:linear-gradient(135deg,#252c42,#5b4200,#b98b00);
+border:1px solid #e0b600;padding:22px;border-radius:22px;
+margin-bottom:15px;text-align:center
+}
+.vip-hero h2{color:var(--yellow);font-size:28px;margin:10px 0}
+.vip-price{font-size:35px;font-weight:900;color:#fff;margin:14px 0}
+.vip-price span{font-size:16px;color:#ffe78a}
+.vip-feature{
+background:var(--card2);padding:12px;border-radius:12px;
+margin:9px 0;text-align:left
+}
+.vip-status{
+display:inline-block;padding:8px 13px;border-radius:30px;
+background:#354157;color:#fff;font-weight:bold;margin-bottom:12px
+}
+.ad-slot{
+background:#182235;border:1px dashed #607087;
+color:var(--muted);border-radius:12px;text-align:center;
+padding:16px;margin:14px 0;font-size:12px
+}
+.ad-slot strong{display:block;color:#d3dbe8;margin-bottom:5px}
+.vip-note{
+background:#392f18;border:1px solid #756020;
+padding:12px;border-radius:12px;color:#ffe69b;
+font-size:13px;line-height:1.5
+}
 @media(max-width:380px){
 .logo{width:55px;height:55px}
 .brand h1{font-size:18px}
 .nav-icon{font-size:22px}
 .team strong{font-size:11px}
 .team-logo{width:32px;height:32px}
+.vip-price{font-size:30px}
 }
 </style>
 </head>
@@ -155,12 +184,22 @@ padding:6px 2px;font-size:11px;font-weight:normal;line-height:1.4
 <h3>🇸🇳 Pronostic Pro Sénégal</h3>
 <p class="small">Matchs, résultats et analyses football.</p>
 <p class="small">Les pronostics sont indicatifs et ne garantissent aucun résultat.</p>
+<button class="btn-yellow" style="width:100%" onclick="ouvrirPage('vip')">👑 Découvrir l'offre VIP</button>
+</div>
+
+<div class="ad-slot">
+<strong>📺 Espace publicitaire</strong>
+Emplacement réservé aux annonces Google — intégration à venir.
 </div>
 </section>
 
 <section id="matchs" class="page">
 <h2 class="section-title">⚽ Matchs du jour</h2>
 <button class="btn-yellow" onclick="chargerMatchs(true)">↻ Actualiser</button>
+<div class="ad-slot">
+<strong>📺 Espace publicitaire</strong>
+Emplacement réservé aux annonces Google — intégration à venir.
+</div>
 <div id="liste-matchs" style="margin-top:15px">Chargement...</div>
 </section>
 
@@ -173,6 +212,10 @@ padding:6px 2px;font-size:11px;font-weight:normal;line-height:1.4
 <h2 class="section-title">🎯 Pronostics du jour</h2>
 <p class="small">Tous les matchs et les pronostics disponibles.</p>
 <button class="btn-yellow" onclick="afficherListePronostics(true)">↻ Actualiser les pronostics</button>
+<div class="ad-slot">
+<strong>📺 Espace publicitaire</strong>
+Emplacement réservé aux annonces Google — intégration à venir.
+</div>
 <div id="liste-pronostics" style="margin-top:15px"></div>
 <div id="detail-pronostic" style="margin-top:15px"></div>
 </section>
@@ -198,12 +241,48 @@ padding:6px 2px;font-size:11px;font-weight:normal;line-height:1.4
 <div id="liste-matchs-competition" style="margin-top:15px"></div>
 </section>
 
+<!-- NOUVELLE PAGE VIP -->
+<section id="vip" class="page">
+<h2 class="section-title">👑 Offre VIP</h2>
+
+<div class="vip-hero">
+<div style="font-size:45px">👑</div>
+<h2>PRONOSTIC PRO VIP</h2>
+<p>Profite d'une expérience football enrichie.</p>
+<div class="vip-price">1 500 FCFA <span>/ mois</span></div>
+<div class="vip-status">🔓 Statut actuel : GRATUIT</div>
+
+<div class="vip-feature">🚫 <b>Sans publicité</b> dans l'expérience VIP</div>
+<div class="vip-feature">📊 <b>Analyses avancées</b> des matchs</div>
+<div class="vip-feature">🎯 <b>Statistiques enrichies</b></div>
+<div class="vip-feature">📚 <b>Historique amélioré</b></div>
+
+<button class="btn-yellow" style="width:100%;margin-top:15px" onclick="paiementVip()">👑 S'abonner au VIP</button>
+</div>
+
+<div class="vip-note">
+<strong>💳 Paiement bientôt disponible</strong><br>
+Wave et Orange Money seront proposés après la mise en place du système de paiement sécurisé. Aucun paiement n'est effectué pour le moment et le statut VIP n'est pas activé.
+</div>
+
+<div class="ad-slot">
+<strong>📺 Publicités pour les utilisateurs gratuits</strong>
+Emplacement publicitaire réservé. Les annonces Google ne sont pas encore connectées.
+</div>
+
+<div class="card">
+<h3>🔐 À propos de l'abonnement</h3>
+<p class="small">L'abonnement VIP sera activé uniquement après confirmation du paiement par le système sécurisé. Cette page présente l'offre, mais ne réalise aucun paiement.</p>
+</div>
+</section>
+
 <section id="parametres" class="page">
 <h2 class="section-title">⚙️ Paramètres</h2>
 <div class="card">
 <h3>🇸🇳 Pronostic Pro Sénégal</h3>
-<p class="small">Version 3.0</p>
+<p class="small">Version 3.1</p>
 <p class="small">Données publiques de football.</p>
+<p class="small">Statut de compte : Gratuit</p>
 <button class="btn-dark" onclick="effacerHistorique()">Effacer l'historique</button>
 </div>
 </section>
@@ -211,6 +290,7 @@ padding:6px 2px;font-size:11px;font-weight:normal;line-height:1.4
 <section id="plus" class="page">
 <h2 class="section-title">☰ Plus</h2>
 <div class="card">
+<button class="btn-yellow" style="width:100%;margin-bottom:10px" onclick="ouvrirPage('vip')">👑 Offre VIP — 1 500 FCFA/mois</button>
 <button class="btn-dark" style="width:100%;margin-bottom:10px" onclick="ouvrirPage('competitions')">🏆 Compétitions</button>
 <button class="btn-dark" style="width:100%;margin-bottom:10px" onclick="ouvrirPage('resultats')">🏁 Résultats</button>
 <button class="btn-dark" style="width:100%;margin-bottom:10px" onclick="ouvrirPage('historique')">📚 Historique</button>
@@ -239,6 +319,10 @@ let cachePronostics={};
 let matchsCharges=false;
 let listePronosticsAffichee=false;
 let chargementMatchs=false;
+
+function paiementVip(){
+alert("Les paiements VIP ne sont pas encore disponibles. Wave et Orange Money seront intégrés prochainement. Aucun paiement n'a été effectué.");
+}
 
 function stockage(k,d){
 try{
@@ -286,7 +370,6 @@ return valeur!==null?String(valeur):secours;
 }
 
 function extraireEquipe(m,cote){
-const oppose=cote==="home"?"away":"home";
 const equipe=m.teams?.[cote]||
 m.match?.teams?.[cote]||
 m.fixture?.teams?.[cote]||
