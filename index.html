@@ -1,10 +1,12 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <meta name="theme-color" content="#c90028">
-<title>Pronostic Pro Sénégal</title>
+<meta name="application-name" content="Pronostic Pro">
+<title>Pronostic Pro</title>
 
 <style>
 :root{
@@ -45,9 +47,20 @@ border:1px solid #354157;border-radius:18px;margin-bottom:14px
 }
 .dashboard h2{font-size:23px;margin:5px 0 18px}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat{background:var(--card2);border-radius:15px;padding:15px;min-height:105px}
+.stat{
+background:var(--card2);border-radius:15px;padding:15px;
+min-height:105px;text-align:left;color:white;
+display:flex;flex-direction:column;justify-content:center;
+width:100%;border:2px solid transparent;
+transition:border-color .2s,transform .2s;
+}
+.stat-button{cursor:pointer}
+.stat-button:active{transform:scale(.97)}
+.stat-button:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
+.stat-button:hover{border-color:#657b9d}
 .stat span{display:block;color:var(--muted);font-size:14px}
 .stat strong{display:block;color:var(--yellow);font-size:28px;margin-top:8px}
+.stat small{display:block;color:#b8c8df;font-size:11px;margin-top:7px}
 h2.section-title{font-size:23px;color:var(--yellow);margin:10px 0 18px}
 h3{font-size:18px}
 button{
@@ -154,7 +167,7 @@ font-size:13px;line-height:1.5
 <img class="logo" src="logo.png" alt="Logo" onerror="this.style.display='none'">
 <div>
 <h1>PRONOSTIC PRO</h1>
-<p>SÉNÉGAL • FOOTBALL</p>
+<p>FOOTBALL • DIRECT • PRONOSTICS</p>
 </div>
 </div>
 <button class="settings" onclick="ouvrirPage('parametres')">⚙️</button>
@@ -173,15 +186,36 @@ font-size:13px;line-height:1.5
 <div class="dashboard">
 <h2>📊 Tableau de bord</h2>
 <div class="stats">
-<div class="stat"><span>Matchs du jour</span><strong id="stat-matchs">0</strong></div>
-<div class="stat"><span>En direct</span><strong id="stat-live">0</strong></div>
-<div class="stat"><span>Matchs terminés</span><strong id="stat-finis">0</strong></div>
-<div class="stat"><span>Mes favoris</span><strong id="stat-favoris">0</strong></div>
+
+<button type="button" class="stat stat-button" onclick="ouvrirPage('matchs')">
+<span>⚽ Matchs du jour</span>
+<strong id="stat-matchs">0</strong>
+<small>Voir tous les matchs →</small>
+</button>
+
+<button type="button" class="stat stat-button" onclick="ouvrirPage('en-direct')">
+<span>🔴 En direct</span>
+<strong id="stat-live">0</strong>
+<small>Voir les matchs en cours →</small>
+</button>
+
+<button type="button" class="stat stat-button" onclick="ouvrirPage('resultats')">
+<span>🏁 Matchs terminés</span>
+<strong id="stat-finis">0</strong>
+<small>Voir les résultats →</small>
+</button>
+
+<button type="button" class="stat stat-button" onclick="ouvrirPage('favoris')">
+<span>⭐ Mes favoris</span>
+<strong id="stat-favoris">0</strong>
+<small>Voir mes favoris →</small>
+</button>
+
 </div>
 </div>
 
 <div class="card">
-<h3>🇸🇳 Pronostic Pro Sénégal</h3>
+<h3>⚽ PRONOSTIC PRO</h3>
 <p class="small">Matchs, résultats et analyses football.</p>
 <p class="small">Les pronostics sont indicatifs et ne garantissent aucun résultat.</p>
 <button class="btn-yellow" style="width:100%" onclick="ouvrirPage('vip')">👑 Découvrir l'offre VIP</button>
@@ -201,6 +235,13 @@ Emplacement réservé aux annonces Google — intégration à venir.
 Emplacement réservé aux annonces Google — intégration à venir.
 </div>
 <div id="liste-matchs" style="margin-top:15px">Chargement...</div>
+</section>
+
+<section id="en-direct" class="page">
+<h2 class="section-title">🔴 Matchs en direct</h2>
+<p class="small">Les matchs actuellement en cours.</p>
+<button class="btn-yellow" onclick="chargerMatchs(true)">↻ Actualiser</button>
+<div id="liste-direct" style="margin-top:15px"></div>
 </section>
 
 <section id="favoris" class="page">
@@ -241,7 +282,6 @@ Emplacement réservé aux annonces Google — intégration à venir.
 <div id="liste-matchs-competition" style="margin-top:15px"></div>
 </section>
 
-<!-- NOUVELLE PAGE VIP -->
 <section id="vip" class="page">
 <h2 class="section-title">👑 Offre VIP</h2>
 
@@ -279,7 +319,7 @@ Emplacement publicitaire réservé. Les annonces Google ne sont pas encore conne
 <section id="parametres" class="page">
 <h2 class="section-title">⚙️ Paramètres</h2>
 <div class="card">
-<h3>🇸🇳 Pronostic Pro Sénégal</h3>
+<h3>⚽ PRONOSTIC PRO</h3>
 <p class="small">Version 3.1</p>
 <p class="small">Données publiques de football.</p>
 <p class="small">Statut de compte : Gratuit</p>
@@ -354,16 +394,9 @@ return String(equipe);
 if(!equipe||typeof equipe!=="object")return secours;
 
 let valeur=premier(
-equipe.name,
-equipe.nom,
-equipe.displayName,
-equipe.fullName,
-equipe.shortName,
-equipe.teamName,
-equipe.label,
-equipe.team?.name,
-equipe.team?.nom,
-equipe.competitor?.name
+equipe.name,equipe.nom,equipe.displayName,equipe.fullName,
+equipe.shortName,equipe.teamName,equipe.label,
+equipe.team?.name,equipe.team?.nom,equipe.competitor?.name
 );
 
 return valeur!==null?String(valeur):secours;
@@ -412,16 +445,8 @@ return{
 id:premier(f.id,m.fixtureId,m.fixture_id,m.id,m.match?.id),
 dom:nomEquipe(home,"Équipe domicile"),
 ext:nomEquipe(away,"Équipe extérieure"),
-
-logoDom:premier(
-home?.logo,home?.crest,home?.image,
-home?.team?.logo,home?.team?.crest
-),
-logoExt:premier(
-away?.logo,away?.crest,away?.image,
-away?.team?.logo,away?.team?.crest
-),
-
+logoDom:premier(home?.logo,home?.crest,home?.image,home?.team?.logo,home?.team?.crest),
+logoExt:premier(away?.logo,away?.crest,away?.image,away?.team?.logo,away?.team?.crest),
 ligue:nomEquipe(c,"Football"),
 heure:premier(f.date,m.date,m.utcDate,m.datetime,m.startTime)||"",
 statut:typeof s==="string"?s:
@@ -511,10 +536,7 @@ function extraireListe(d){
 if(Array.isArray(d))return d;
 if(!d||typeof d!=="object")return[];
 
-const candidats=[
-d.response,d.fixtures,d.matches,d.data,
-d.results,d.events,d.result
-];
+const candidats=[d.response,d.fixtures,d.matches,d.data,d.results,d.events,d.result];
 
 for(const c of candidats){
 if(Array.isArray(c))return c;
@@ -550,9 +572,15 @@ listePronosticsAffichee=false;
 archiver(matchs);
 afficherMatchs(matchs,z);
 actualiserStats();
+afficherDirect();
+
+if(document.getElementById("favoris").classList.contains("active"))afficherFavoris();
+if(document.getElementById("resultats").classList.contains("active"))afficherResultats();
 
 }catch(e){
 z.innerHTML='<div class="card empty">❌ Impossible de charger les matchs. Vérifie ta connexion et réessaie.</div>';
+document.getElementById("liste-direct").innerHTML=
+'<div class="card empty">Impossible de charger les matchs en direct.</div>';
 }finally{
 chargementMatchs=false;
 }
@@ -582,6 +610,21 @@ ${statut(x)}
 </div>
 </div>`;
 }).join("");
+}
+
+/* AFFICHAGE DES MATCHS EN DIRECT */
+function afficherDirect(){
+let z=document.getElementById("liste-direct");
+if(!z)return;
+
+let directs=matchs.filter(m=>estDirect(infosMatch(m)));
+
+if(!directs.length){
+z.innerHTML='<div class="card empty">🔴 Aucun match en direct pour le moment.</div>';
+return;
+}
+
+afficherMatchs(directs,z);
 }
 
 function lirePrediction(d){
@@ -667,9 +710,7 @@ return;
 }
 
 try{
-let r=await fetch(API_URL+"/api/predictions/"+encodeURIComponent(id),{
-cache:"no-store"
-});
+let r=await fetch(API_URL+"/api/predictions/"+encodeURIComponent(id),{cache:"no-store"});
 if(!r.ok)throw Error("Pronostic non disponible");
 
 let d=await r.json();
@@ -931,6 +972,11 @@ if(b)b.classList.add("active");
 if(id==="matchs"){
 if(!matchsCharges)chargerMatchs();
 else afficherMatchs(matchs,document.getElementById("liste-matchs"));
+}
+
+if(id==="en-direct"){
+if(!matchsCharges)chargerMatchs();
+else afficherDirect();
 }
 
 if(id==="favoris")afficherFavoris();
